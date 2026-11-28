@@ -6,6 +6,7 @@ import { NotificationDrawer } from './components/layout/NotificationDrawer';
 import { ToastContainer } from './components/layout/ToastContainer';
 import { ImmersiveDashboard } from './components/immersive/ImmersiveDashboard';
 import { ProductStory } from './components/dashboard/ProductStory';
+import CloudShaderDemo from './components/cloud-shader-demo';
 const IntroPage: React.FC = () => {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark') || window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -43,6 +44,7 @@ export function App() {
   }, []);
 
   if (path === '/' || path === '/intro') return <IntroPage />;
+  if (path === '/cloud-shader') return <CloudShaderDemo />;
   if (path !== '/dashboard') return <NotFoundPage />;
 
   return <>
