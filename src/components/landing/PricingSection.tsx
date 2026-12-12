@@ -1,109 +1,91 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Calendar, Users, Clock, Sparkles, Folder, Settings } from 'lucide-react';
-import { goTo, jumpTo } from './navigation';
+import { Calendar, Check, CreditCard, Database } from 'lucide-react';
+import { jumpTo } from './navigation';
 import { useReveal } from './useReveal';
 
-const plans = [
+type Plan = {
+  id: string; name: string; desc: string; monthly: number; cta: string; pro?: boolean;
+  icon: React.ReactNode; feats: string[];
+};
+
+const PLANS: Plan[] = [
   {
-    id: 'free',
-    name: 'Free',
-    price: '$10',
-    billing: '/month',
-    featured: false,
-    bullets: [
-      'Up to 10 active tasks',
-      'Basic project boards',
-      'Email notifications',
-    ],
-    cta: 'Join Waitlist' as const,
+    id: 'basic', name: 'Basic', desc: 'Perfect for small teams and startups.', monthly: 10, cta: 'Get Started',
+    icon: (<svg className="pr-plan-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 8l14 16L10 40V8Z" fill="#fda4af" /><path d="M38 8L24 24l14 16V8Z" fill="#f43f5e" opacity=".75" /></svg>),
+    feats: ['Task Management', 'AI Summary', 'Progress Tracking', 'Smart Labels'],
   },
   {
-    id: 'pro',
-    name: 'Pro',
-    price: '$25',
-    billing: '/month',
-    featured: true,
-    bullets: [
-      'Unlimited tasks and projects',
-      'AI prioritization',
-      'Meeting integration',
-      'Export reports',
-    ],
-    cta: 'Join Waitlist' as const,
+    id: 'pro', name: 'Pro', desc: 'Ideal for growing teams and projects.', monthly: 25, cta: 'Start 7-day free trial', pro: true,
+    icon: (<svg className="pr-plan-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="17" r="9" fill="#fed7aa" /><circle cx="32" cy="17" r="9" fill="#fdba74" /><circle cx="17" cy="32" r="9" fill="#fb923c" /><circle cx="32" cy="32" r="9" fill="#f97316" /></svg>),
+    feats: ['Everything in Basic +', 'Team Collaboration', 'Bulk Actions', '2-way Translation', 'Advanced Reporting', 'Customizable Dashboards', 'Priority Support'],
   },
   {
-    id: 'enterprise',
-    name: 'Enterprise',
-    price: '$39',
-    billing: '/month',
-    featured: false,
-    bullets: [
-      'Everything in Pro',
-      'Role-based permissions',
-      'SSO and SCIM',
-      'Dedicated support',
-      'API access',
-    ],
-    cta: 'Contact Us' as const,
+    id: 'enterprise', name: 'Enterprise', desc: 'Built for large organizations needs.', monthly: 39, cta: 'Start 7-day free trial',
+    icon: (<svg className="pr-plan-icon" viewBox="0 0 48 48" aria-hidden="true">{[0, 45, 90, 135, 180, 225, 270, 315].map((d) => (<ellipse key={d} cx="24" cy="13" rx="5" ry="9" fill="#c084fc" opacity=".8" transform={`rotate(${d} 24 24)`} />))}</svg>),
+    feats: ['Everything in Basic +', 'SAML sso', 'Dedicated Account Manager', 'Enterprise Integrations', 'Data Analytics', 'Security Enhancements', 'Custom Workflows'],
   },
 ];
 
 export const PricingSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
-  const [audience, setAudience] = useState<'individuals' | 'teams'>('teams');
+  const [yearly, setYearly] = useState(false);
 
   return (
-    <section id="pricing" ref={ref} className="story-section" aria-labelledby="lp-pricing-title">
-      <div className="lp-label">Pricing</div>
-      <div className="story-split-heading">
-        <h2 id="lp-pricing-title" className="lp-h2 lp-reveal">Plans without<br /><em>made-up numbers.</em></h2>
-        <div className="lp-reveal">
-          <p className="lp-lead">
-            Choose who you are shopping for to see what each plan includes. Prices and billing details are
-            published only when the commercial model is connected.
-          </p>
-          <div className="lp-price-switch" role="group" aria-label="Show plans for">
-            <button type="button" aria-pressed={audience === 'individuals'} onClick={() => setAudience('individuals')}>
-              Individuals
-            </button>
-            <button type="button" aria-pressed={audience === 'teams'} onClick={() => setAudience('teams')}>
-              Teams
-            </button>
-          </div>
-        </div>
+    <section id="pricing" ref={ref} className="story-section" aria-labelledby="pr-pricing-title">
+      <div className="pr-center-head">
+        <span className="lp-label lp-reveal">Pricing &amp; Plans</span>
+        <h2 id="pr-pricing-title" className="lp-h2 lp-reveal" style={{ marginTop: 22 }}>Affordable Pricing Plans</h2>
+        <p className="lp-reveal" style={{ color: 'var(--pr-muted)', fontSize: 17, lineHeight: 1.6, marginTop: 14 }}>
+          Flexible, transparent pricing to support your team&apos;s productivity and growth at every stage.
+        </p>
       </div>
 
-      <div className="lp-price-grid">
-        {plans.map((plan, index) => (
-          <article
-            className={`lp-price-card${plan.featured ? ' is-featured' : ''}${audience === 'individuals' && plan.id !== 'free' ? ' is-muted' : ''}`}
-            key={plan.id}
-            style={{ transitionDelay: `${index * 70}ms` }}
-          >
-            <div className="lp-price-header">
+      <div className="pr-billing lp-reveal">
+        <span className={yearly ? 'off' : undefined} id="pr-billed-monthly">Billed Monthly</span>
+        <span className="pr-switch-wrap">
+          <button
+            type="button" role="switch" aria-checked={yearly} className="pr-switch"
+            aria-labelledby="pr-billed-monthly pr-billed-yearly"
+            onClick={() => setYearly((v) => !v)}
+          />
+        </span>
+        <span className={!yearly ? 'off' : undefined} id="pr-billed-yearly">Billed yearly</span>
+      </div>
+      <p className="lp-reveal" role="status" style={{ textAlign: 'center', color: 'var(--pr-muted)', fontSize: 13.5, marginTop: 10 }}>
+        {yearly
+          ? 'Yearly billing selected — the per-member monthly rate is unchanged in this preview; your yearly total is confirmed before any payment.'
+          : 'Monthly billing selected. Prices shown per member / month.'}
+      </p>
+
+      <div className="pr-price-grid">
+        {PLANS.map((plan) => (
+          <article className={`pr-plan lp-reveal${plan.pro ? ' is-pro' : ''}`} key={plan.id}>
+            <div className="pr-plan-inner">
+              {plan.icon}
               <h3>{plan.name}</h3>
-              <div className="lp-price-amount">
-                {plan.price}{plan.billing}
-              </div>
+              <p className="desc">{plan.desc}</p>
+              <p className="amt"><b>{`$${plan.monthly}`}</b><span>per member / month</span></p>
+              <button type="button" className="lp-pill-btn cta" onClick={() => jumpTo('trial')}>{plan.cta}</button>
             </div>
-            <p>{plan.name}</p>
-            <ul>
-              {plan.bullets.map((bullet, bindex) => (
-                <li key={bindex}>
-                  <Check size={15} aria-hidden="true" /> {bullet}
-                </li>
-              ))}
-            </ul>
-            <button type="button" className="lp-price-cta" onClick={() => goTo(plan.cta === 'Contact Us' ? '/contact' : '/dashboard')}>
-              {plan.cta} <ArrowRight size={14} style={{ verticalAlign: -2 }} />
-            </button>
+            <div className="feats">
+              <ul>
+                {plan.feats.map((f) => <li key={f}><Check size={16} strokeWidth={2.6} aria-hidden="true" /> {f}</li>)}
+              </ul>
+            </div>
           </article>
         ))}
       </div>
 
-      <p className="lp-note" style={{ display: 'block', marginTop: 26 }}>
-        No billing, trial, or discount claims are made until the commercial terms are confirmed.
-      </p>
+      <div className="pr-banner lp-reveal">
+        <span>We just launched our startup program - <span className="pr-grad-text">Get 50% off</span></span>
+        <button type="button" className="lp-pill-btn" onClick={() => jumpTo('contact')}>Apply Now</button>
+      </div>
+
+      <div className="pr-trust lp-reveal">
+        <span><Calendar size={17} aria-hidden="true" /> Free 7 days trial</span>
+        <span><CreditCard size={17} aria-hidden="true" /> No credit card required</span>
+        <span><Database size={17} aria-hidden="true" /> Data migration</span>
+      </div>
     </section>
   );
 };

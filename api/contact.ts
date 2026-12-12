@@ -13,7 +13,7 @@ const isEmail = (value: string): boolean => {
   const dot = domain.lastIndexOf(String.fromCharCode(46))
   return dot > 0 && dot < domain.length - 1
 }
-const topics = new Set(['sales', 'learning', 'support', 'partnership', 'other'])
+const topics = new Set(['sales', 'learning', 'support', 'partnership', 'other', 'waitlist', 'trial'])
 const fail = (res: Response, status: number, code: string, message: string) => res.status(status).json({ ok: false, error: { code, message } })
 const header = (req: Request, name: string) => {
   const value = req.headers?.[name]

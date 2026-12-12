@@ -1,162 +1,138 @@
-# Prisma Task-Management Marketing Website
+# Look Through — Task Management Marketing Website
 
-A complete, production-quality responsive website for the Prisma task-management platform, built with Next.js (via Create React App pattern), TypeScript, and Tailwind CSS.
+A complete, production-quality responsive marketing site for **Look Through**, rebuilt from the supplied
+desktop reference (1200 × 15783) inside this repository's existing stack: **Vite + React 19 +
+TypeScript + Tailwind CSS v4**, with the existing `/api/contact` serverless endpoint.
 
-## Overview
-
-This project recreates the Prisma task-management marketing website as a responsive, accessible web application with 15+ sections matching the visual fidelity of the reference screenshots. The website features:
-
-- Floating white navigation with Prisma brand
-- Centered hero with pastel gradient border and browser-framed dashboard
-- Trusted-brand logo strip
-- Alternating feature layouts
-- Pain-point statement with performance metrics
-- Asymmetric testimonial grid
-- Three pricing cards ($10, $25, $39)
-- About section with team imagery
-- Side-by-side comparison
-- Dark product-overview with layered dashboard
-- Industry use-case tabs
-- Contact form with validation
-- Expandable FAQ
-- Dark closing trial CTA
-- Multi-column footer
+The public landing route (`/` and `/intro`) renders the Look Through page. The `/dashboard` app is unchanged.
 
 ## Setup
 
 ```bash
-# Install dependencies
 npm install
+npm run dev        # http://localhost:5173
+```
 
-# Type check
-npm run typecheck
+## Checks
 
-# Lint
-npm run lint
-
-# Format check
+```bash
+npm run typecheck  # tsc -b
+npm run lint       # oxlint src
 npm run format:check
-
-# Run tests
-npm test
-
-# Build for production
-npm run build
-
-# Start development server
-npm run dev
+npm test           # node --test tests/**/*.test.js
+npm run build      # tsc -b && vite build
 ```
 
-## Environment Variables
+Latest verified results are listed in the handoff notes for the commit that introduced this page
+(typecheck, lint, format, full test suite and production build all run; see git history).
 
-The following environment variables are needed for the contact form server-side integration:
+## Page structure (reference order)
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | Neon database connection string for contact form submissions | Required |
+1. Floating white navigation — Look Through brand, Home / Features / Pricing / About / Comparison,
+   outlined **Join Waitlist**, black **Contact Us**
+2. Hero — “Task Management Made Simple and Powerful”, peach/pink/lavender banded glow with grain,
+   rating row, browser-framed task dashboard with pastel gradient border (Dark/Light/Blue preview switch works)
+3. “Backed by the best” logo strip (reference `logoipsum` placeholders)
+4. Alternating features — Task Management 2×2 grid + layered interface cards; Powerful Features timeline panel + checklist
+5. Pain-point statement (“Wave goodbye to unnecessary complexity”) + 4-metric row
+6. Testimonials — asymmetric grid of white/pastel stat and quote cards
+7. Pricing — **Basic $10 / Pro $25 / Enterprise $39 per member / month**, Monthly/Yearly switch,
+   startup-program banner, trust row
+8. About — “The Journey Behind Look Through” card, team slot, 4 stat cards
+9. Comparison — Other Platforms vs Look Through (V/S badge)
+10. Dark product overview — layered dashboard with floating assign/copywriting cards, 4 feature
+    columns, “Other Interesting Features” chips
+11. Unique Features — stacked, arrow-key-navigable tabs (Meetings / Planning / Documents) +
+    highlighted customer quotation (Rachel Lewis)
+12. Industry Insights — Marketing / Management / Sales / Design / Development tabs
+13. Contact — hello@lookthrough.com / call / office options + “Send us your query” form
+14. FAQs — two-column expandable accordion (10 questions) + help banner
+15. Dark closing trial CTA with waitlist email capture + multi-column footer
 
-The contact form at `/api/contact` expects a POST request with JSON body:
-```json
-{
-  "name": "string",
-  "email": "string",
-  "company": "string (optional)",
-  "topic": "string",
-  "message": "string",
-  "website": "string (honeypot, should be empty)"
+Responsive rules: 40px gutters / 100px section padding (desktop), 30px / 80px (tablet ≤900px),
+16px / 50px (phone ≤640px), centered 1120px content width. No horizontal overflow; content flows
+naturally on mobile (the blank gap in the mobile capture is not reproduced).
+
+## Environment variables & form integration
+
+Both forms POST JSON to the existing serverless endpoint **`/api/contact`** (Vercel function in
+production; Vite dev bridge locally). Server-side validation, same-origin check, honeypot spam
+field (`website`), and transparent error reporting are inherited from that endpoint. Topic
+`waitlist` was added for the trial/waitlist form; the contact form sends topic `other` with the
+subject prefixed into the message.
+
+| Variable | Required for | Notes |
+|---|---|---|
+| `DATABASE_URL` | Persisting contact/waitlist submissions | Neon/Postgres connection string. **If unset, the API returns `503 CONTACT_DELIVERY_UNAVAILABLE` and the UI shows an error — it never fakes success.** |
+
+Local dev without a database: submissions will correctly report “nothing was sent”.
+To enable persistence: create the database, run `npm run db:migrate`, set `DATABASE_URL`, redeploy.
+
+## Deployment
+
+```bash
+npm run build   # outputs dist/
 ```
 
-If `DATABASE_URL` is not set or the database is unavailable, the form reports an unconfigured inbox instead of pretending success.
+Deploy `dist/` as a static site and `api/*.ts` as Vercel serverless functions (existing
+`vercel.json` rewrites non-API routes to `index.html`). Set `DATABASE_URL` in the host's
+environment. Before launch, replace `YOUR-DOMAIN` in `public/sitemap.xml` and the commented
+sitemap line in `public/robots.txt` with the production domain, and confirm `og:` metadata in
+`index.html` if a custom share image is added.
 
-## Integration Configuration
+## Brand assets
 
-To enable contact form submissions:
+The supplied “Lookthrough Symbol” artwork (`1.png` full lockup, `2.png` glasses symbol) was trimmed and
+converted to transparent black/white PNGs in `public/brand/` (`look-through-lockup*.png`,
+`look-through-symbol*.png`) and is used via `src/components/brand/LookThroughLogo.tsx` in the
+navigation, dashboard preview, comparison card, footer, privacy page, and as the favicon.
 
-1. Set up a Neon PostgreSQL database
-2. Set `DATABASE_URL` in your `.env` file
-3. The `/api/contact` endpoint will:
-   - Validate all fields (name min 2 chars, valid email, message min 20 chars)
-   - Reject spam submissions (honeypot field filled in)
-   - Store valid submissions and return a reference ID
-   - Report errors transparently (no fake success confirmations)
+## Asset substitutions (reference is a template)
 
-## Asset Substitutions
+The reference itself contains placeholder/template content. The following are reproduced from the
+reference for layout fidelity and **must be verified/replaced before making public claims**:
 
-The following assets can be replaced if needed:
+- **Metrics & ratings** (200K+ projects daily, 4.9 rating / 300k users, 300K+/500K+/15M+/150K+,
+  65k+/24k+/22k+/98%): shown as in the reference; a note under Testimonials flags them as
+  reference content. Verify or remove before launch.
+- **Testimonials & highlighted quote** (John Matthews, Sarah Collins, David Chen, Olivia Turner,
+  Rachel Lewis / Velocity Tech): reference copy, labelled illustrative on the page. Replace with
+  approved customer quotes/photos (avatars are initial tiles, no photos are used).
+- **Logos** (`logoipsum` wordmarks are the reference's own placeholders): replace with real,
+  permissioned customer logos.
+- **Team photo** (Andrew / Johnson / Mathew): an illustrated placeholder panel with labelled
+  slots — drop in a real team photograph of the same proportions.
+- **Dashboard & interface illustrations**: rebuilt as real HTML/CSS (`DashboardPreview.tsx`,
+  layered cards, timeline, mini-UIs) so they stay crisp and replaceable; no screenshot is embedded.
+- **Phone number** (`+00 0000 000 00`) and office location: reference placeholders — configure
+  real details. “Get Direction” opens a generic Google Maps office search.
+- **Social links** point at platform roots (linkedin.com, x.com, instagram.com) with
+  `aria-label`s noting the company profile URLs still need configuration.
+- **Industry tab copy** for Management/Sales/Design/Development and the Planning/Documents tab
+  bodies are concise replacement copy written for this rebuild (Marketing tab and Meetings tab
+  follow the reference). FAQ answers are likewise concise replacements for the reference questions.
+- **Pricing**: Basic/Pro/Enterprise at $10/$25/$39 per member/month with “Start 7-day free trial”
+  CTAs, exactly as shown in the screenshot. The Monthly/Yearly switch is functional, but **no
+  yearly price is invented** — selecting Yearly keeps the monthly rate and states the yearly total
+  is confirmed before payment.
+- **Fonts**: Inter Tight + Inter (Google Fonts) with system fallbacks. Inter Display and Switzer
+  stacks are declared first in the token chain but are only used if locally available (no
+  unlicensed font files are bundled).
 
-| Asset | Current Path | Description |
-|-------|-------------|-------------|
-| Dashboard preview | `src/components/landing/HeroSection.tsx` | Browser-framed task dashboard - can be replaced with custom illustration |
-| Logo | `src/components/brand/LookThroughMark.tsx` | Prisma wordmark - replace with your own |
-| Team photos | `src/components/landing/AboutSection.tsx` | Placeholder avatars - replace with real team photos |
-| Customer testimonials | `src/components/landing/ProofSection.tsx` | Verified customer quotes - add approved content |
-| Feature illustrations | `src/components/ui/marketing-feature-bento.tsx` | Product tour illustrations - replace with Prisma-specific content |
+## Remaining blockers
 
-## Design Tokens
-
-The website uses custom Prisma design tokens in `src/index.css`:
-
-- **Brand palette**: Warm off-white (`#faf9f7`) and light-gray surfaces with pastel accents (peach `#ffd1b3`, pink `#f8b4c7`, lavender `#d0bbff`)
-- **Typography**: Inter Tight, Inter Display, and Switzer fonts
-- **Gutters**: 40px desktop, 30px tablet, 16px mobile
-- **Section padding**: 100px desktop, 80px tablet, 50px mobile
-- **Colors**: Ink `#0d0d0d`, muted `#6b6b6b`, accent-peach `#ffd1b3`
-
-## Responsive Breakpoints
-
-The website responds at four key viewport widths:
-
-- **390px** (phone): 16px gutters, 50px section padding, single-column layout
-- **810px** (tablet): 30px gutters, 80px section padding, multi-column grid
-- **1200px** (desktop): 40px gutters, 100px section padding, full feature grid
-- **1440px** (large desktop): Full-width layout, maximum content width
-
-## Accessibility
-
-- Semantic HTML with proper heading hierarchy
-- Visible focus states (2px solid accent, 3px outline-offset)
-- Keyboard-navitable mobile menu (Escape to close)
-- Reduced-motion support (disables entrance animations)
-- ARIA labels on navigation, tabs, and form controls
-- Sufficient contrast (ink on off-white surface)
-- Form validation with clear error messages
-- Label association for all inputs
-
-## Known Blockers
-
-- Contact form requires `DATABASE_URL` to persist submissions
-- Dashboard preview illustration is product-specific and may need replacement
-- Customer testimonials require customer approval before publishing
-- No annual pricing support (only monthly billing shown)
-- Dark mode requires separate theme toggle implementation
+1. `DATABASE_URL` must be configured for form persistence (forms degrade honestly to an error state without it).
+2. Verify/replace all template metrics, testimonials, logos, team photo, phone/office details, and social profile URLs listed above.
+3. Replace `YOUR-DOMAIN` placeholders in `public/sitemap.xml` / `public/robots.txt`.
+4. `/privacy-policy` is a placeholder page — replace with the approved policy (counsel-reviewed) before launch.
 
 ## Tests
 
-All 26 existing tests pass. The test suite covers:
-- Contact endpoint method validation
-- Payload validation before storage
-- Cross-origin and honeypot submission rejection
-- Valid submission storage and reference return
-- Unconfigured inbox handling (no fake success)
-
-## Component Summary
-
-| Component | Purpose |
-|-----------|---------|
-| `LandingNav` | Floating navigation with brand, section links, Join Waitlist (outline), Contact Us (primary) |
-| `HeroSection` | Centered hero with pastel gradient, task dashboard illustration, CTA |
-| `StorySection` | "How Prisma works" three-step accordion |
-| `FeatureLab` | Interactive feature exploration with tabbed interface |
-| `MarketingFeatureBento` | Product capabilities tour with interactive panels |
-| `PainPointSection` | Centered pain-point statement with metrics row |
-| `ProofSection` | Asymmetric testimonial grid with verified customer quotes |
-| `AboutSection` | Team imagery and company statistics |
-| `ComparisonSection` | Side-by-side Prisma vs. traditional tools |
-| `DarkProductSection` | Dark-themed product overview with layered dashboard |
-| `IndustrySection` | Selectable industry tabs with corresponding content |
-| `PricingSection` | Free ($10), Pro ($25), Enterprise ($39) plan cards |
-| `PainPointSection` | Centered pain-point with gradient-emphasized words |
-| `FaqSection` | Expandable FAQ with accordion interaction |
-| `ContactSection` | Form with validation, loading, success, and error states |
-| `TrialCtaSection` | Dark closing trial CTA |
-| `LandingFooter` | Multi-column footer with legal, resources, and legal notes |
+`tests/prismo-landing.test.js` (8 tests) covers: hero rendering (headline, dashboard rows, rating,
+no “Prisma” branding), pricing amounts + billing switch + feature lists, all 10 FAQ questions with
+the first expanded, industry tabs defaulting to Marketing, contact-form validation (valid/invalid
+email/short message/short name), and API-level waitlist submissions — accepted+stored, invalid
+email rejected before storage, and unconfigured-inbox `503` with no fake success. The pre-existing
+suite (contact endpoint, authorization, migrations) continues to run under `npm test`.
+Mobile-menu Escape-to-close, tab arrow-key navigation, and form loading/success/error states are
+implemented in the components and were verified manually in a browser at 390/810/1200/1440px.
