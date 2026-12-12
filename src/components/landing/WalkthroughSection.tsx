@@ -1,6 +1,5 @@
 import React from 'react';
 import { useReveal } from './useReveal';
-import { KeyboardDemo } from '../ui/keyboard-demo';
 
 export const WalkthroughSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
@@ -15,10 +14,7 @@ export const WalkthroughSection: React.FC = () => {
           steps, no context switching.
         </p>
       </div>
-
-      <KeyboardDemo />
     </section>
   );
 };
-
 export default WalkthroughSection;

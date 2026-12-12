@@ -2,53 +2,57 @@
 
 /* Industrial Design System - Font Bindings */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Inter Tight", "Inter Display", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /* Shared Look Through design tokens */
 :root {
   color-scheme: light;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --brand-bg: #f6f6f3;
-  --brand-surface: #ffffff;
-  --brand-ink: #161719;
-  --brand-muted: #65676b;
-  --brand-line: #d9d9d5;
-  --brand-accent: #f15b22;
-  --control-height: 38px;
-  --control-radius: 7px;
-  --surface-radius: 10px;
-  --dp-color-chassis:        #f6f6f3;
+  --font-sans: "Inter Tight", "Inter Display", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Inter Display", "Inter Tight", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Switzer", Georgia, serif;
+  --prisma-bg: #faf9f7;
+  --prisma-surface: #ffffff;
+  --prisma-ink: #0d0d0d;
+  --prisma-muted: #6b6b6b;
+  --prisma-line: #e5e5e5;
+  --prisma-accent-peach: #ffd1b3;
+  --prisma-accent-pink: #f8b4c7;
+  --prisma-accent-lavender: #d0bbff;
+  --control-height: 40px;
+  --control-radius: 8px;
+  --surface-radius: 12px;
+  --dp-color-chassis:        #faf9f7;
   --dp-color-raised:         #ffffff;
-  --dp-color-well:           #e2e3df;
-  --dp-color-ink:            #161719;
-  --dp-color-label:          #65676b;
-  --dp-color-field:          #fbfbf9;
-  --dp-color-on-field:       #161719;
-  --dp-color-on-field-muted: #65676b;
-  --dp-color-accent:         #f15b22;
+  --dp-color-well:           #f0f0f0;
+  --dp-color-ink:            #0d0d0d;
+  --dp-color-label:          #6b6b6b;
+  --dp-color-field:          #fffaf8;
+  --dp-color-on-field:       #0d0d0d;
+  --dp-color-on-field-muted: #6b6b6b;
+  --dp-color-accent:         #ff6b6b;
 
   --dp-typography-sans:      var(--font-sans);
   --dp-typography-mono:      "IBM Plex Mono", monospace;
-  --dp-typography-body:      15px;
-  --dp-typography-reading:   15px;
+  --dp-typography-body:      16px;
+  --dp-typography-reading:   16px;
   --dp-typography-metadata:  12px;
   --dp-typography-label:     11px;
 
-  --dp-spacing-column-gap:   25px;
+  --dp-spacing-column-gap:   var(--prisma-gutter-desktop);
   --dp-spacing-compact-gap:  12px;
 
   --dp-radius-key:           4px;
   --dp-radius-circular:      50%;
   --dp-border-hairline:      1px;
 
-  --dp-motion-navigation:    130ms;
-  --dp-motion-key:           140ms;
-  --dp-motion-dial:          150ms;
+  --dp-motion-navigation:    150ms;
+  --dp-motion-key:           180ms;
+  --dp-motion-dial:          200ms;
   --dp-motion-settle:        cubic-bezier(0.3, 0.7, 0.4, 1.25);
 
-  /* Ledger semantic aliases */
+  /* Prisma brand aliases */
   --canvas:      var(--dp-color-chassis);
   --sidebar:     var(--dp-color-raised);
   --surface:     var(--dp-color-raised);
@@ -56,9 +60,9 @@
   --muted:       var(--dp-color-label);
   --faint:       #5a6770;
   --hairline:    var(--dp-color-well);
-  --strong:      #9aa4a9;
+  --strong:      var(--prisma-accent-peach);
   --marker:      var(--dp-color-accent);
-  --marker-tint: #fde2d8;
+  --marker-tint: #ffe8e0;
   --positive:    #1f6b45;
   --caution:     #8a5a00;
 
@@ -75,7 +79,6 @@
   --auth-marker: #ffc933;
   --auth-accent: #815600;
   --auth-visual: #f2f4f7;
-  --auth-visual-ink: #111318;
   --auth-visual-muted: #5a5f66;
   --auth-status: #fff6d6;
 }

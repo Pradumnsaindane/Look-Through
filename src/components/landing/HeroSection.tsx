@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, CalendarDays, Command, FolderKanban, Layers3, Network, Play, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, FolderKanban, Heart, Layers3, Network, Play, Sparkles, Users } from 'lucide-react';
+import { Boxes } from '../ui/background-boxes';
 
 import { goTo, jumpTo } from './navigation';
-import { Boxes } from '../ui/background-boxes';
 
 type PreviewTab = 'overview' | 'today' | 'meetings' | 'projects' | 'learning';
 
@@ -184,12 +184,12 @@ const HeroPreview: React.FC = () => {
     <div className="lp-preview">
       <div className="lp-preview-bar">
         <span /><span /><span />
-        <b>Look Through / Workspace preview</b>
+        <b>Prisma / Workspace preview</b>
         <i>ILLUSTRATIVE</i>
       </div>
       <div className="lp-preview-body">
         <aside className="lp-preview-rail" aria-label="Preview sections">
-          <strong><span className="lp-rail-logo">=</span> Look Through</strong>
+          <strong><span className="lp-rail-logo">=</span> Prisma</strong>
           <small>WORKSPACE</small>
           {tabs.map(({ id, label }) => {
             const RailIcon = railIcons[id];
@@ -201,40 +201,38 @@ const HeroPreview: React.FC = () => {
           })}
         </aside>
 
-        <div className="lp-preview-main">
-          <div className="lp-preview-tabs" role="tablist" aria-label="Workspace preview">
-            {tabs.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                id={`lp-tab-${id}`}
-                aria-selected={active === id}
-                aria-controls="lp-preview-panel"
-                tabIndex={active === id ? 0 : -1}
-                onClick={() => setActive(id)}
-                onKeyDown={(event) => {
-                  const index = tabs.findIndex((tab) => tab.id === active);
-                  if (event.key === 'ArrowRight') setActive(tabs[(index + 1) % tabs.length].id);
-                  if (event.key === 'ArrowLeft') setActive(tabs[(index - 1 + tabs.length) % tabs.length].id);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="lp-preview-tabs" role="tablist" aria-label="Workspace preview">
+          {tabs.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`lp-tab-${id}`}
+              aria-selected={active === id}
+              aria-controls="lp-preview-panel"
+              tabIndex={active === id ? 0 : -1}
+              onClick={() => setActive(id)}
+              onKeyDown={(event) => {
+                const index = tabs.findIndex((tab) => tab.id === active);
+                if (event.key === 'ArrowRight') setActive(tabs[(index + 1) % tabs.length].id);
+                if (event.key === 'ArrowLeft') setActive(tabs[(index - 1 + tabs.length) % tabs.length].id);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-          <div className="lp-preview-head">
-            <div>
-              <small>{heading.eyebrow}</small>
-              <h2>{heading.title}</h2>
-            </div>
-            <span className="lp-preview-avatar" aria-hidden="true">LT</span>
+        <div className="lp-preview-head">
+          <div>
+            <small>{heading.eyebrow}</small>
+            <h2>{heading.title}</h2>
           </div>
+          <span className="lp-preview-avatar" aria-hidden="true">PR</span>
+        </div>
 
-          <div id="lp-preview-panel" role="tabpanel" aria-labelledby={`lp-tab-${active}`} style={{ marginTop: 18 }}>
-            {panels[active]}
-          </div>
+        <div id="lp-preview-panel" role="tabpanel" aria-labelledby={`lp-tab-${active}`} style={{ marginTop: 18 }}>
+          {panels[active]}
         </div>
       </div>
     </div>
@@ -253,29 +251,27 @@ export const HeroSection: React.FC = () => {
         };
 
   return (
-    <section className="lp-hero" id="preview" aria-labelledby="lp-hero-title">
+    <section className="lp-hero" id="features" aria-labelledby="lp-hero-title">
       <div className="lp-hero-bg">
         <Boxes />
       </div>
 
       <div className="lp-hero-inner">
         <motion.p className="lp-kicker" {...fade(0.05)}>
-          <i aria-hidden="true" /> LOOK THROUGH / TEAM WORKSPACE
+          <i aria-hidden="true" /> TASK MANAGEMENT SIMPLIFIED
         </motion.p>
 
         <motion.h1 id="lp-hero-title" {...fade(0.16)}>
-          Work, meetings, learning,<br /><em>in one clear view.</em>
+          Task Management Made Simple and Powerful
         </motion.h1>
 
         <motion.p className="lp-hero-sub" {...fade(0.28)}>
-          Look Through gives corporate teams and learning professionals one connected workspace for projects,
-          decisions, and day-to-day operations — with AI assistance that prepares the next step instead of
-          taking over.
+          Prisma gives corporate teams one connected workspace for projects, decisions, and day-to-day operations — with AI assistance that prepares the next step instead of taking over.
         </motion.p>
 
         <motion.div className="lp-hero-actions" {...fade(0.38)}>
           <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-            Open the workspace <ArrowRight size={16} />
+            Join Waitlist <ArrowRight size={16} />
           </button>
           <button type="button" className="lp-pill-btn is-ghost" onClick={() => jumpTo('walkthrough')}>
             <Play size={15} /> See the walkthrough
@@ -284,7 +280,7 @@ export const HeroSection: React.FC = () => {
 
         <motion.p className="lp-hero-meta" {...fade(0.48)}>
           <span>Illustrative preview — live data appears after sign in</span>
-          <span>Meetings · Tasks · Projects · Learning · AI · Operations</span>
+          <span>Tasks · Projects · Learning · AI · Operations</span>
         </motion.p>
 
         <motion.div {...(reduce ? {} : { initial: { opacity: 0, y: 40 }, animate: { opacity: 1, y: 0 }, transition: { duration: 1, delay: 0.5, ease: [0.16, 1, 0.3, 1] as const } })}>
@@ -292,8 +288,8 @@ export const HeroSection: React.FC = () => {
         </motion.div>
 
         <div className="lp-hero-meta" style={{ marginTop: 26 }}>
-          <span><Command size={12} style={{ verticalAlign: -2 }} /> Command palette on every screen</span>
-          <span><Sparkles size={12} style={{ verticalAlign: -2 }} /> AI suggestions with approval steps</span>
+          <span><Play size={12} style={{ verticalAlign: -2 }} /> AI-guided task prioritization</span>
+          <span><Sparkles size={12} style={{ verticalAlign: -2 }} /> Approval-stepped suggestions</span>
         </div>
       </div>
     </section>

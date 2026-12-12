@@ -42,23 +42,23 @@ const columns: { title: string; links: FooterLink[] }[] = [
 export const CtaSection: React.FC = () => {
   return (
     <section className="story-section" aria-labelledby="lp-cta-title">
-        <div className="lp-cta lp-reveal">
-          <span className="lp-label">Your operating view</span>
-          <h2 id="lp-cta-title">See what matters.<br />Act with clarity.</h2>
-          <p>
-            Start from an empty workspace or explore the product before anyone signs in. Everything on this
-            page links to a real destination.
-          </p>
-          <div className="lp-hero-actions" style={{ marginTop: 4 }}>
-            <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-              Open Look Through <ArrowRight size={16} />
-            </button>
-            <button type="button" className="lp-pill-btn is-ghost" onClick={() => jumpTo('contact')}>
-              Talk to the team
-            </button>
-          </div>
+      <div className="lp-cta lp-reveal">
+        <span className="lp-label">Your operating view</span>
+        <h2 id="lp-cta-title">See what matters.<br />Act with clarity.</h2>
+        <p>
+          Start from an empty workspace or explore the product before anyone signs in. Everything on this
+          page links to a real destination.
+        </p>
+        <div className="lp-hero-actions" style={{ marginTop: 4 }}>
+          <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
+            Open Look Through <ArrowRight size={16} />
+          </button>
+          <button type="button" className="lp-pill-btn is-ghost" onClick={() => jumpTo('contact')}>
+            Talk to the team
+          </button>
         </div>
-      </section>
+      </div>
+    </section>
   );
 };
 
@@ -70,28 +70,28 @@ export const LandingFooter: React.FC = () => {
 
   return (
     <footer className="lp-footer">
-        <div className="lp-footer-brand">
-          <LookThroughMark showWordmark />
-          <p>The connected workspace for teams who run meetings, projects, learning, and operations together.</p>
-        </div>
+      <div className="lp-footer-brand">
+        <LookThroughMark showWordmark />
+        <p>The connected workspace for teams who run meetings, projects, learning, and operations together.</p>
+      </div>
 
-        {columns.map((column) => (
-          <div className="lp-footer-col" key={column.title}>
-            <b>{column.title}</b>
-            {column.links.map((link) => (
-              <button type="button" key={link.label} onClick={() => handle(link)}>
-                {link.label}
-              </button>
-            ))}
-            {column.title === 'Legal' && <span className="lp-footer-pending">Privacy, terms, and security pages — content coming soon</span>}
-          </div>
-        ))}
-
-        <div className="lp-footer-base">
-          <span>© {currentYear} Look Through. Built for clearer decisions.</span>
-          <span>Testimonials, logos, and pricing shown only when verified.</span>
+      {columns.map((column) => (
+        <div className="lp-footer-col" key={column.title}>
+          <b>{column.title}</b>
+          {column.links.map((link) => (
+            <button type="button" key={link.label} onClick={() => handle(link)}>
+              {link.label}
+            </button>
+          ))}
+          {column.title === 'Legal' && <span className="lp-footer-pending">Privacy, terms, and security pages — content coming soon</span>}
         </div>
-      </footer>
+      ))}
+
+      <div className="lp-footer-base">
+        <span>© {currentYear} Prisma. Built for clearer decisions.</span>
+        <span>Testimonials, logos, and pricing shown only when verified.</span>
+      </div>
+    </footer>
   );
 };
 

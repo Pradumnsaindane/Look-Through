@@ -8,6 +8,11 @@ import { MarketingFeatureBento } from '../ui/marketing-feature-bento';
 import { WalkthroughSection } from './WalkthroughSection';
 import { ProofSection } from './ProofSection';
 import { PricingSection } from './PricingSection';
+import { PainPointSection } from './PainPointSection';
+import { AboutSection } from './AboutSection';
+import { ComparisonSection } from './ComparisonSection';
+import { DarkProductSection } from './DarkProductSection';
+import { IndustrySection } from './IndustrySection';
 import { FaqSection } from './FaqSection';
 import { ContactSection } from './ContactSection';
 import { CtaSection, LandingFooter } from './LandingFooter';
@@ -22,8 +27,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ dark, onThemeToggle })
       <StorySection />
       <FeatureLab />
       <MarketingFeatureBento />
-      <WalkthroughSection />
+      <PainPointSection />
       <ProofSection />
+      <AboutSection />
+      <ComparisonSection />
+      <DarkProductSection />
+      <IndustrySection />
       <PricingSection />
       <FaqSection />
       <ContactSection />

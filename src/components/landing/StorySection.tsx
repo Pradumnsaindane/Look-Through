@@ -1,13 +1,11 @@
 import React from 'react';
 import { useReveal } from './useReveal';
-import { ContainerScroll } from '../ui/container-scroll-animation';
-import { StoryTabletMockup } from './StoryTabletMockup';
 
 const steps = [
   {
     n: '01',
-    title: 'Everything lands in one place',
-    body: 'Meetings, tasks, projects, learning activity, and operational records arrive in the same workspace instead of scattered across tools.',
+    title: 'Organize tasks in one place',
+    body: 'All your tasks, projects, and subtasks live in a single workspace — no more switching between apps.',
   },
   {
     n: '02',
@@ -26,18 +24,14 @@ export const StorySection: React.FC = () => {
 
   return (
     <section id="how-it-works" ref={ref} className="story-section" aria-labelledby="lp-story-title">
-      <div className="lp-label">How Look Through works</div>
+      <div className="lp-label">How Prisma works</div>
       <div className="story-split-heading">
         <h2 id="lp-story-title" className="lp-h2 lp-reveal">Stop stitching the story<br /><em>together yourself.</em></h2>
         <p className="lp-reveal">
-          Every signal already exists somewhere in your business. Look Through brings it forward at the moment
+          Every signal already exists somewhere in your business. Prisma brings it forward at the moment
           someone has to decide — with the evidence attached.
         </p>
       </div>
-
-      <ContainerScroll>
-        <StoryTabletMockup />
-      </ContainerScroll>
 
       <p className="story-center-copy">One context. Fewer blind spots. Better next actions.</p>
 
@@ -53,5 +47,4 @@ export const StorySection: React.FC = () => {
     </section>
   );
 };
-
 export default StorySection;

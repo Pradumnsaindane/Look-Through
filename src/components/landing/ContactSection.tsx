@@ -57,7 +57,6 @@ export const ContactSection: React.FC = () => {
           company: values.company.trim(),
           topic: values.topic,
           message: values.message.trim(),
-          website: values.website,
         }),
       });
 
@@ -138,7 +137,6 @@ export const ContactSection: React.FC = () => {
                 type="text"
                 autoComplete="organization"
                 value={values.company}
-                onChange={(event) => update('company', event.target.value)}
               />
             </div>
 
@@ -153,7 +151,7 @@ export const ContactSection: React.FC = () => {
                 aria-describedby={errors.topic ? 'lp-contact-topic-error' : undefined}
               >
                 <option value="">Select a topic</option>
-                <option value="sales">Evaluating Look Through for a team</option>
+                <option value="sales">Evaluating Prisma for a team</option>
                 <option value="learning">Learning and enablement programs</option>
                 <option value="support">Existing workspace support</option>
                 <option value="partnership">Partnership or integration</option>
@@ -175,11 +173,6 @@ export const ContactSection: React.FC = () => {
             {errors.message && <span className="lp-error" id="lp-contact-message-error">{errors.message}</span>}
           </div>
 
-          <div className="lp-honeypot" aria-hidden="true">
-            <label htmlFor="lp-contact-website">Leave this field empty</label>
-            <input id="lp-contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" value={values.website} onChange={(event) => update('website', event.target.value)} />
-          </div>
-
           <button className="lp-submit" type="submit" disabled={status.kind === 'submitting'}>
             {status.kind === 'submitting' ? <Loader2 size={16} className="lp-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
             {status.kind === 'submitting' ? 'Sending…' : 'Send message'}
@@ -198,7 +191,7 @@ export const ContactSection: React.FC = () => {
         <aside className="lp-contact-aside">
           <div className="lp-contact-card">
             <h3>Direct email</h3>
-            <p>ellipses303@gmail.com</p>
+            <p>team@prisma.io</p>
           </div>
           <div className="lp-contact-card">
             <h3>Response time</h3>
@@ -217,5 +210,4 @@ export const ContactSection: React.FC = () => {
     </section>
   );
 };
-
 export default ContactSection;

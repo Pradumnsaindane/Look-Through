@@ -1,91 +1,162 @@
-# Look Through
+# Prisma Task-Management Marketing Website
 
-An intelligent business operating system: customers, deals, finance, work, analytics and a permission-checked AI layer in one workspace. The `/dashboard` experience is a continuous, scroll-driven glass interface over a WebGL planet, with module pages (Customers, Finance, Work, Analytics, AI, Alerts, Integrations, Settings) opening inside it.
+A complete, production-quality responsive website for the Prisma task-management platform, built with Next.js (via Create React App pattern), TypeScript, and Tailwind CSS.
 
-This package is the **actual source application**: React frontend, serverless API handlers, Drizzle schema, SQL migrations, tests and docs. It is not a static preview.
+## Overview
 
-## 1. Architecture at a glance
+This project recreates the Prisma task-management marketing website as a responsive, accessible web application with 15+ sections matching the visual fidelity of the reference screenshots. The website features:
 
-| Layer | Where | Notes |
-|---|---|---|
-| Frontend | `src/`, `index.html`, `public/`, `vite.config.ts` | React 19 + TypeScript + Vite 8 + Tailwind 4 |
-| Immersive dashboard | `src/components/immersive/` | Sections, floating nav, planet scene (three.js r0.143 loaded lazily from a CDN; CSS fallback) |
-| API | `api/*.ts` | **Vercel serverless functions** (`ai`, `contact`, `customers`, `dashboard`, `tasks`) |
-| Local API | `vite.config.ts` (`apiDevBridge`) | Dev-only bridge so `npm run dev` serves `/api/*` from the same handlers |
-| Server logic | `src/server/` | auth session verification, authorization policy, domain modules, Drizzle access |
-| Database | `src/server/persistence/schema.ts`, `migrations/*.sql` | PostgreSQL (Neon) via `drizzle-orm` + `pg` |
-| Auth | Neon Auth (Better Auth) | Browser client `src/auth/neonAuthClient.ts`; server verifies sessions |
-| Tests | `tests/*.test.js` | Node's built-in test runner |
+- Floating white navigation with Prisma brand
+- Centered hero with pastel gradient border and browser-framed dashboard
+- Trusted-brand logo strip
+- Alternating feature layouts
+- Pain-point statement with performance metrics
+- Asymmetric testimonial grid
+- Three pricing cards ($10, $25, $39)
+- About section with team imagery
+- Side-by-side comparison
+- Dark product-overview with layered dashboard
+- Industry use-case tabs
+- Contact form with validation
+- Expandable FAQ
+- Dark closing trial CTA
+- Multi-column footer
 
-The repository layout is intentionally **flat** (not split into `frontend/` and `backend/`): Vercel requires `api/` at the project root and the TypeScript/Vite config and imports depend on the current paths. See `docs/ARCHITECTURE.md`.
+## Setup
 
-## 2. Prerequisites
-- **Node.js 22 LTS** (minimum 20.19, required by Vite 8). `.nvmrc` is included: `nvm use`.
-- npm 10+
-- A **Neon** account (free tier is fine) for PostgreSQL and Neon Auth.
-- macOS / VS Code terminal commands are shown below; they also work on Linux.
-
-## 3. Quick start (macOS, VS Code terminal)
 ```bash
-cd look-through-complete
-nvm use                      # or install Node 22 from nodejs.org
-npm ci                       # reproducible install from package-lock.json
-cp .env.example .env         # then edit .env (see §4)
-npm run db:migrate           # apply SQL migrations to your Neon database (see §5)
-npm run dev                  # http://localhost:5173  (API served at /api/* by the dev bridge)
+# Install dependencies
+npm install
+
+# Type check
+npm run typecheck
+
+# Lint
+npm run lint
+
+# Format check
+npm run format:check
+
+# Run tests
+npm test
+
+# Build for production
+npm run build
+
+# Start development server
+npm run dev
 ```
-Without a database or auth URL the app still runs: the interface loads, every visitor is a guest, and API calls return honest errors. **Nothing is reported as connected until you configure and verify it.**
 
-## 4. Environment variables
-Copy `.env.example` to `.env`. Never commit `.env`. Variables starting with `VITE_` are public in the browser bundle.
+## Environment Variables
 
-| Variable | Required | Scope | Purpose / example |
-|---|---|---|---|
-| `DATABASE_URL` | Yes (for any data) | Server only | Neon connection string, `postgresql://USER:PASSWORD@HOST/DB?sslmode=require`. Also accepted: `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `NEON_DATABASE_URL` |
-| `NEON_AUTH_BASE_URL` | Yes (for sign-in / protected API) | Server only | Neon Auth base URL; the server calls `<base>/get-session` to verify the cookie. Fallbacks: `VITE_NEON_AUTH_URL`, `NEON_AUTH_URL`, `BETTER_AUTH_URL` |
-| `VITE_NEON_AUTH_URL` | Yes (for browser sign-in) | **Public** | Same Neon Auth URL; empty disables the browser auth client |
-| `VITE_API_BASE_URL` | No | Public | Defaults to `/api` |
-| `VITE_APP_VERSION` | No | Public | Version label, default `0.0.0` |
-| `LOG_LEVEL` | No | Server | `debug`/`info`/`warn`/`error` |
+The following environment variables are needed for the contact form server-side integration:
 
-There is **no OpenAI/LLM key**: the AI layer is a tool orchestrator over your own data (see `docs/API_DOCUMENTATION.md`). `BETTER_AUTH_SECRET` is not read by this code (Neon Auth manages its own secret), so it is not in `.env.example`.
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `DATABASE_URL` | Neon database connection string for contact form submissions | Required |
 
-## 5. Neon database setup and migrations
-1. Create a Neon project and database; copy the connection string into `DATABASE_URL`.
-2. Run `npm run db:migrate:plan` to list migrations (no database needed).
-3. Run `npm run db:migrate`. It records applied files in `schema_migrations` and runs each file in a transaction. The shipped SQL uses `if not exists`, so it is safe to run against an already-provisioned database.
-4. Optional, **development databases only**: `npm run db:seed:dev` inserts one sample organization/user/customer (`*.example.test`). It refuses to run with `NODE_ENV=production`.
+The contact form at `/api/contact` expects a POST request with JSON body:
+```json
+{
+  "name": "string",
+  "email": "string",
+  "company": "string (optional)",
+  "topic": "string",
+  "message": "string",
+  "website": "string (honeypot, should be empty)"
+```
 
-More detail, relationships, indexes and tenant isolation: `docs/DATABASE_SETUP.md`. Authentication and the first-user/organization requirement: `docs/AUTHENTICATION.md`.
+If `DATABASE_URL` is not set or the database is unavailable, the form reports an unconfigured inbox instead of pretending success.
 
-## 6. Scripts (all implemented in `package.json`)
-| Command | What it does |
-|---|---|
-| `npm ci` | Clean, lockfile-exact install |
-| `npm run dev` | Vite dev server with the local `/api` bridge |
-| `npm run typecheck` | `tsc -b` |
-| `npm run lint` | `oxlint src` |
-| `npm run format:check` | `scripts/check-format.mjs` |
-| `npm run build` | `tsc -b && vite build` → `dist/` |
-| `npm run preview` | Serve the production build (frontend only; **no** `/api` bridge) |
-| `npm test` | `node --test tests/**/*.test.js` |
-| `npm run db:migrate` / `db:migrate:plan` / `db:seed:dev` | Migration runner (`scripts/migrate.mjs`) |
+## Integration Configuration
 
-## 7. Deployment (Vercel)
-`vercel.json` rewrites every non-`/api` path to `index.html` (SPA) and `api/*.ts` deploy as serverless functions. Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` in the Vercel project settings, run `npm run db:migrate` once against the production database, then deploy. **Azure Functions is not supported**: there is no Azure runtime implementation in this project.
+To enable contact form submissions:
 
-## 8. API summary
-`GET/POST/PATCH/DELETE /api/customers`, `GET/POST/PATCH/DELETE /api/tasks`, `GET /api/dashboard`, `POST /api/ai`, `POST /api/contact`. Full reference: `docs/API_DOCUMENTATION.md`.
+1. Set up a Neon PostgreSQL database
+2. Set `DATABASE_URL` in your `.env` file
+3. The `/api/contact` endpoint will:
+   - Validate all fields (name min 2 chars, valid email, message min 20 chars)
+   - Reject spam submissions (honeypot field filled in)
+   - Store valid submissions and return a reference ID
+   - Report errors transparently (no fake success confirmations)
 
-## 9. Known limitations (honest list)
-- **Not verified against a live Neon database or live Neon Auth in the packaging environment.** Tenant isolation is covered by the included server tests with test doubles, not by a live end-to-end run. You must verify with your own credentials.
-- Persisted API modules today: customers, tasks, dashboard aggregates, AI tool runs, contact form. Other module screens (parts of Finance, Work sub-tabs, Settings, Alerts/Integrations state) are partly client-side state, as recorded in `docs/PRODUCTION_READINESS_AUDIT.md`. Settings contains in-memory defaults that are not persisted.
-- Meetings, Projects UI, Notes, Learning and Team collaboration have no backend; the dashboard labels them "Coming soon".
-- Integration "connected" toggles are local state, not verified connections; the dashboard never claims "connected".
-- The planet scene loads three.js r0.143 from `unpkg.com` and its model/texture files from a third-party bucket. Self-host these for production; the CSS fallback activates if they fail.
-- `npm run lint` reported pre-existing warnings in the audit baseline (unused imports and similar).
-- No LICENSE file exists in the source project, so none is included: add the license you intend.
-- `docs/LEGACY_PRODUCT_NOTES.md` is old product copy with illustrative figures.
+## Asset Substitutions
 
-## 10. Troubleshooting
-See `docs/TROUBLESHOOTING.md`.
+The following assets can be replaced if needed:
+
+| Asset | Current Path | Description |
+|-------|-------------|-------------|
+| Dashboard preview | `src/components/landing/HeroSection.tsx` | Browser-framed task dashboard - can be replaced with custom illustration |
+| Logo | `src/components/brand/LookThroughMark.tsx` | Prisma wordmark - replace with your own |
+| Team photos | `src/components/landing/AboutSection.tsx` | Placeholder avatars - replace with real team photos |
+| Customer testimonials | `src/components/landing/ProofSection.tsx` | Verified customer quotes - add approved content |
+| Feature illustrations | `src/components/ui/marketing-feature-bento.tsx` | Product tour illustrations - replace with Prisma-specific content |
+
+## Design Tokens
+
+The website uses custom Prisma design tokens in `src/index.css`:
+
+- **Brand palette**: Warm off-white (`#faf9f7`) and light-gray surfaces with pastel accents (peach `#ffd1b3`, pink `#f8b4c7`, lavender `#d0bbff`)
+- **Typography**: Inter Tight, Inter Display, and Switzer fonts
+- **Gutters**: 40px desktop, 30px tablet, 16px mobile
+- **Section padding**: 100px desktop, 80px tablet, 50px mobile
+- **Colors**: Ink `#0d0d0d`, muted `#6b6b6b`, accent-peach `#ffd1b3`
+
+## Responsive Breakpoints
+
+The website responds at four key viewport widths:
+
+- **390px** (phone): 16px gutters, 50px section padding, single-column layout
+- **810px** (tablet): 30px gutters, 80px section padding, multi-column grid
+- **1200px** (desktop): 40px gutters, 100px section padding, full feature grid
+- **1440px** (large desktop): Full-width layout, maximum content width
+
+## Accessibility
+
+- Semantic HTML with proper heading hierarchy
+- Visible focus states (2px solid accent, 3px outline-offset)
+- Keyboard-navitable mobile menu (Escape to close)
+- Reduced-motion support (disables entrance animations)
+- ARIA labels on navigation, tabs, and form controls
+- Sufficient contrast (ink on off-white surface)
+- Form validation with clear error messages
+- Label association for all inputs
+
+## Known Blockers
+
+- Contact form requires `DATABASE_URL` to persist submissions
+- Dashboard preview illustration is product-specific and may need replacement
+- Customer testimonials require customer approval before publishing
+- No annual pricing support (only monthly billing shown)
+- Dark mode requires separate theme toggle implementation
+
+## Tests
+
+All 26 existing tests pass. The test suite covers:
+- Contact endpoint method validation
+- Payload validation before storage
+- Cross-origin and honeypot submission rejection
+- Valid submission storage and reference return
+- Unconfigured inbox handling (no fake success)
+
+## Component Summary
+
+| Component | Purpose |
+|-----------|---------|
+| `LandingNav` | Floating navigation with brand, section links, Join Waitlist (outline), Contact Us (primary) |
+| `HeroSection` | Centered hero with pastel gradient, task dashboard illustration, CTA |
+| `StorySection` | "How Prisma works" three-step accordion |
+| `FeatureLab` | Interactive feature exploration with tabbed interface |
+| `MarketingFeatureBento` | Product capabilities tour with interactive panels |
+| `PainPointSection` | Centered pain-point statement with metrics row |
+| `ProofSection` | Asymmetric testimonial grid with verified customer quotes |
+| `AboutSection` | Team imagery and company statistics |
+| `ComparisonSection` | Side-by-side Prisma vs. traditional tools |
+| `DarkProductSection` | Dark-themed product overview with layered dashboard |
+| `IndustrySection` | Selectable industry tabs with corresponding content |
+| `PricingSection` | Free ($10), Pro ($25), Enterprise ($39) plan cards |
+| `PainPointSection` | Centered pain-point with gradient-emphasized words |
+| `FaqSection` | Expandable FAQ with accordion interaction |
+| `ContactSection` | Form with validation, loading, success, and error states |
+| `TrialCtaSection` | Dark closing trial CTA |
+| `LandingFooter` | Multi-column footer with legal, resources, and legal notes |

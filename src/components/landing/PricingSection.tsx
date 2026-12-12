@@ -1,45 +1,56 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Calendar, Users, Clock, Sparkles, Folder, Settings } from 'lucide-react';
 import { goTo, jumpTo } from './navigation';
 import { useReveal } from './useReveal';
 
-type Audience = 'individuals' | 'teams';
-
 const plans = [
   {
-    id: 'starter',
-    name: 'Starter',
-    summary: 'For an individual exploring the workspace on their own work.',
+    id: 'free',
+    name: 'Free',
+    price: '$10',
+    billing: '/month',
     featured: false,
-    bullets: ['Overview, today queue, and search', 'Personal meetings, tasks, and projects', 'Guided product walkthrough'],
-    cta: 'Open workspace' as const,
+    bullets: [
+      'Up to 10 active tasks',
+      'Basic project boards',
+      'Email notifications',
+    ],
+    cta: 'Join Waitlist' as const,
   },
   {
-    id: 'team',
-    name: 'Team',
-    summary: 'For a team running shared meetings, projects, and learning in one place.',
+    id: 'pro',
+    name: 'Pro',
+    price: '$25',
+    billing: '/month',
     featured: true,
-    bullets: ['Shared workspace with roles and permissions', 'Connected meetings, projects, and learning paths', 'AI suggestions with approval steps'],
-    cta: 'Open workspace' as const,
+    bullets: [
+      'Unlimited tasks and projects',
+      'AI prioritization',
+      'Meeting integration',
+      'Export reports',
+    ],
+    cta: 'Join Waitlist' as const,
   },
   {
-    id: 'organization',
-    name: 'Organization',
-    summary: 'For organizations that need review, rollout, and procurement conversations first.',
+    id: 'enterprise',
+    name: 'Enterprise',
+    price: '$39',
+    billing: '/month',
     featured: false,
-    bullets: ['Everything in Team', 'Rollout and onboarding support', 'Security and review material — content coming soon'],
-    cta: 'Contact us' as const,
+    bullets: [
+      'Everything in Pro',
+      'Role-based permissions',
+      'SSO and SCIM',
+      'Dedicated support',
+      'API access',
+    ],
+    cta: 'Contact Us' as const,
   },
 ];
 
 export const PricingSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
-  const [audience, setAudience] = useState<Audience>('teams');
-
-  const runCta = (cta: 'Open workspace' | 'Contact us') => {
-    if (cta === 'Open workspace') goTo('/dashboard');
-    else jumpTo('contact');
-  };
+  const [audience, setAudience] = useState<'individuals' | 'teams'>('teams');
 
   return (
     <section id="pricing" ref={ref} className="story-section" aria-labelledby="lp-pricing-title">
@@ -65,22 +76,27 @@ export const PricingSection: React.FC = () => {
       <div className="lp-price-grid">
         {plans.map((plan, index) => (
           <article
-            className={`lp-price-card${plan.featured ? ' is-featured' : ''}${audience === 'individuals' && plan.id !== 'starter' ? ' is-muted' : ''}`}
+            className={`lp-price-card${plan.featured ? ' is-featured' : ''}${audience === 'individuals' && plan.id !== 'free' ? ' is-muted' : ''}`}
             key={plan.id}
             style={{ transitionDelay: `${index * 70}ms` }}
           >
-            <h3>{plan.name}</h3>
-            <p>{plan.summary}</p>
-            <strong className="lp-price-amount">Content coming soon</strong>
-            <small className="lp-price-note">No price is shown until it is verified and published.</small>
-            <button type="button" className="lp-price-cta" onClick={() => runCta(plan.cta)}>
-              {plan.cta} <ArrowRight size={14} style={{ verticalAlign: -2 }} />
-            </button>
+            <div className="lp-price-header">
+              <h3>{plan.name}</h3>
+              <div className="lp-price-amount">
+                {plan.price}{plan.billing}
+              </div>
+            </div>
+            <p>{plan.name}</p>
             <ul>
-              {plan.bullets.map((bullet) => (
-                <li key={bullet}><Check size={15} aria-hidden="true" /> {bullet}</li>
+              {plan.bullets.map((bullet, bindex) => (
+                <li key={bindex}>
+                  <Check size={15} aria-hidden="true" /> {bullet}
+                </li>
               ))}
             </ul>
+            <button type="button" className="lp-price-cta" onClick={() => goTo(plan.cta === 'Contact Us' ? '/contact' : '/dashboard')}>
+              {plan.cta} <ArrowRight size={14} style={{ verticalAlign: -2 }} />
+            </button>
           </article>
         ))}
       </div>
@@ -91,5 +107,4 @@ export const PricingSection: React.FC = () => {
     </section>
   );
 };
-
 export default PricingSection;

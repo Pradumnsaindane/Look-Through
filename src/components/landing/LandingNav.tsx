@@ -45,7 +45,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
   return (
     <>
       <header className="lp-nav">
-        <a className="lp-nav-brand" href="/intro" onClick={goHome} aria-label="Look Through home">
+        <a className="lp-nav-brand" href="/intro" onClick={goHome} aria-label="Prisma home">
           <LookThroughMark showWordmark />
         </a>
 
@@ -67,8 +67,15 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
           >
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-            Look workspace
+          <button type="button" className="lp-pill-btn is-outline" onClick={() => goTo('/dashboard')}>
+            Join Waitlist
+          </button>
+          <button
+            type="button"
+            className="lp-pill-btn lp-primary"
+            onClick={() => goTo('/contact')}
+          >
+            Contact Us
           </button>
           <button
             type="button"
