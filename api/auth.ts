@@ -3,8 +3,8 @@ import {
   authFailure,
   fetchVerifiedSession,
   getNeonAuthBaseUrl,
-} from '../src/server/modules/authentication/session'
-import { provisionUserWorkspace } from '../src/server/modules/authentication/provisioning'
+} from '../src/server/modules/authentication/session.js'
+import { provisionUserWorkspace } from '../src/server/modules/authentication/provisioning.js'
 
 type AuthRequest = {
   method?: string

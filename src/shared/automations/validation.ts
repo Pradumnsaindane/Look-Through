@@ -6,8 +6,8 @@ import {
   getActionDefinition,
   getTriggerDefinition,
   getTriggerFields,
-} from './catalog'
-import type { WorkflowDefinition } from './types'
+} from './catalog.js'
+import type { WorkflowDefinition } from './types.js'
 
 const idPattern = /^[a-zA-Z0-9_-]{1,64}$/
 const keyPattern = /^[a-zA-Z0-9_.-]{1,80}$/

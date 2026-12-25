@@ -1,5 +1,5 @@
-import { db, getDatabaseUrl } from '../src/server/persistence/drizzle'
-import { contactSubmissions } from '../src/server/persistence/schema'
+import { db, getDatabaseUrl } from '../src/server/persistence/drizzle.js'
+import { contactSubmissions } from '../src/server/persistence/schema.js'
 
 type Request = { method?: string; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type Response = { status: (code: number) => Response; json: (body: unknown) => Response; setHeader?: (name: string, value: string) => void }

@@ -1,8 +1,30 @@
-import test from 'node:test'
+import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'vite'
 
-import { scrapeWebResearch, WebResearchError, _clearWebResearchInFlightForTests } from '../src/server/modules/webResearch/contextDevClient.ts'
-import { OrgScopedResearchCache } from '../src/server/modules/webResearch/cache.ts'
+let vite
+let scrapeWebResearch
+let WebResearchError
+let _clearWebResearchInFlightForTests
+let OrgScopedResearchCache
+
+before(async () => {
+  vite = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+    logLevel: 'error',
+  })
+  const client = await vite.ssrLoadModule('/src/server/modules/webResearch/contextDevClient.ts')
+  const cache = await vite.ssrLoadModule('/src/server/modules/webResearch/cache.ts')
+  scrapeWebResearch = client.scrapeWebResearch
+  WebResearchError = client.WebResearchError
+  _clearWebResearchInFlightForTests = client._clearWebResearchInFlightForTests
+  OrgScopedResearchCache = cache.OrgScopedResearchCache
+})
+
+after(async () => {
+  if (vite) await vite.close()
+})
 
 const ORG = 'org-1'
 const OTHER_ORG = 'org-2'

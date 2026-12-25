@@ -1,8 +1,8 @@
 import { and, desc, eq, ilike, or, sql } from 'drizzle-orm'
-import { db } from '../src/server/persistence/drizzle'
-import { auditLogs, customers, deals, invoices } from '../src/server/persistence/schema'
-import { AuthError, authFailure, requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
-import { dispatchCustomerCreated } from '../src/server/modules/automations/triggers'
+import { db } from '../src/server/persistence/drizzle.js'
+import { auditLogs, customers, deals, invoices } from '../src/server/persistence/schema.js'
+import { AuthError, authFailure, requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session.js'
+import { dispatchCustomerCreated } from '../src/server/modules/automations/triggers.js'
 
 type Request = { method?: string; query: Record<string, string | string[] | undefined>; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type Response = { status: (code: number) => Response; json: (body: unknown) => Response; setHeader?: (name: string, value: string) => void }

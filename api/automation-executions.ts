@@ -1,11 +1,11 @@
-import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
+import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session.js'
 import {
   getExecution,
   listExecutionHistory,
   retryExecution,
   runAutomation,
   runTest,
-} from '../src/server/modules/automations/service'
+} from '../src/server/modules/automations/service.js'
 import {
   bodyOf,
   fail,
@@ -14,7 +14,7 @@ import {
   textValue,
   type AutomationApiRequest,
   type AutomationApiResponse,
-} from '../src/server/modules/automations/http'
+} from '../src/server/modules/automations/http.js'
 
 const RATE_LIMIT_WINDOW_MS = 60_000
 const RATE_LIMIT_MAX_REQUESTS = 60

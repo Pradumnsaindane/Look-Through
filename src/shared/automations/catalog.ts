@@ -4,7 +4,7 @@ import type {
   ConditionOperator,
   TriggerType,
   WorkflowDefinition,
-} from './types'
+} from './types.js'
 
 export interface CategoryDefinition {
   id: AutomationCategory

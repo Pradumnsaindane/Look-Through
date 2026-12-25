@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, sql } from 'drizzle-orm'
-import { db } from '../../persistence/drizzle'
+import { db } from '../../persistence/drizzle.js'
 import {
   auditLogs,
   automationExecutions,
@@ -17,8 +17,8 @@ import {
   type AutomationRow,
   type AutomationTriggerRow,
   type AutomationVersionRow,
-} from '../../persistence/schema'
-import { getActionDefinition, triggerLabel } from '../../../shared/automations/catalog'
+} from '../../persistence/schema.js'
+import { getActionDefinition, triggerLabel } from '../../../shared/automations/catalog.js'
 import type {
   AutomationCapabilities,
   AutomationDetail,
@@ -31,7 +31,7 @@ import type {
   ExecutionSummary,
   TriggerType,
   WorkflowDefinition,
-} from '../../../shared/automations/types'
+} from '../../../shared/automations/types.js'
 
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

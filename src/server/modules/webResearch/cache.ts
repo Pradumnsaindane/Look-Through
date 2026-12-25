@@ -1,4 +1,4 @@
-import type { NormalizedWebResearchResult } from './types.ts';
+import type { NormalizedWebResearchResult } from './types.js';
 
 type Entry = { value: NormalizedWebResearchResult; expiresAt: number; storedAt: number };
 

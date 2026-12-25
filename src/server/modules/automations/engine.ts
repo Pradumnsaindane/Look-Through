@@ -1,4 +1,4 @@
-import { getActionDefinition, type ActionDefinition } from '../../../shared/automations/catalog'
+import { getActionDefinition, type ActionDefinition } from '../../../shared/automations/catalog.js'
 import type {
   ActionInputValue,
   AutomationCondition,
@@ -6,7 +6,7 @@ import type {
   TriggerConfig,
   WorkflowAction,
   WorkflowDefinition,
-} from '../../../shared/automations/types'
+} from '../../../shared/automations/types.js'
 
 export const MAX_TOTAL_EXECUTION_MS = 10_000
 

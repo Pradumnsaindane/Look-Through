@@ -1,4 +1,4 @@
-import { AppError } from '../../../shared/errors/AppError'
+import { AppError } from '../../../shared/errors/AppError.js'
 
 export type AutomationApiRequest = {
   method?: string

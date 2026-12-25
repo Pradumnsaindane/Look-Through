@@ -2,13 +2,13 @@ import { and, eq, sql } from 'drizzle-orm'
 import {
   normalizeDefinitionIds,
   validateWorkflowDefinition,
-} from '../../../shared/automations/validation'
-import type { WorkflowDefinition } from '../../../shared/automations/types'
-import { db } from '../../persistence/drizzle'
-import { automationTriggers, automations } from '../../persistence/schema'
-import { computeNextRun } from './engine'
-import { findVersion, resolveActorPermissions, updateTriggerRunState } from './repository'
-import { executeWorkflowRun, resolveRunData } from './service'
+} from '../../../shared/automations/validation.js'
+import type { WorkflowDefinition } from '../../../shared/automations/types.js'
+import { db } from '../../persistence/drizzle.js'
+import { automationTriggers, automations } from '../../persistence/schema.js'
+import { computeNextRun } from './engine.js'
+import { findVersion, resolveActorPermissions, updateTriggerRunState } from './repository.js'
+import { executeWorkflowRun, resolveRunData } from './service.js'
 
 const MAX_TRIGGERS_PER_POLL = 25
 const MAX_EXECUTIONS_PER_POLL = 40

@@ -1,11 +1,11 @@
 import { timingSafeEqual } from 'node:crypto'
-import { processDueTriggers } from '../src/server/modules/automations/triggers'
+import { processDueTriggers } from '../src/server/modules/automations/triggers.js'
 import {
   fail,
   handleAutomationError,
   type AutomationApiRequest,
   type AutomationApiResponse,
-} from '../src/server/modules/automations/http'
+} from '../src/server/modules/automations/http.js'
 
 function headerValue(req: AutomationApiRequest, name: string): string {
   const raw = req.headers?.[name] ?? req.headers?.[name.toLowerCase()]

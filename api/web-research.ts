@@ -1,5 +1,5 @@
-import { scrapeWebResearch as scrapeWebResearchImpl, WebResearchError, getWebResearchCachedResult } from '../src/server/modules/webResearch/contextDevClient.ts'
-import { SsrfBlockedError } from '../src/server/modules/webResearch/ssrf.ts'
+import { scrapeWebResearch as scrapeWebResearchImpl, WebResearchError, getWebResearchCachedResult } from '../src/server/modules/webResearch/contextDevClient.js'
+import { SsrfBlockedError } from '../src/server/modules/webResearch/ssrf.js'
 
 type AuthContext = { userId: string; organizationId: string; roles: string[]; permissions: string[] }
 type AuthErrorLike = Error & { status?: number; code?: string }
@@ -47,7 +47,7 @@ type Deps = {
 }
 
 async function loadDefaultDeps(): Promise<Deps> {
-  const auth = await import('../src/server/modules/authentication/session.ts')
+  const auth = await import('../src/server/modules/authentication/session.js')
   return {
     requireOrganizationContext: auth.requireOrganizationContext as Deps['requireOrganizationContext'],
     requirePermission: auth.requirePermission as Deps['requirePermission'],

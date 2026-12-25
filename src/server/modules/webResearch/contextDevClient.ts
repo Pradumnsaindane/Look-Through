@@ -1,6 +1,6 @@
-import { assertSafePublicUrl, validatePublicHttpUrl, SsrfBlockedError } from './ssrf.ts';
-import { webResearchCache } from './cache.ts';
-import type { ContextScrapeRequest, ContextScrapeResponse, NormalizedWebResearchResult } from './types.ts';
+import { assertSafePublicUrl, validatePublicHttpUrl, SsrfBlockedError } from './ssrf.js';
+import { webResearchCache } from './cache.js';
+import type { ContextScrapeRequest, ContextScrapeResponse, NormalizedWebResearchResult } from './types.js';
 import { isIP } from 'node:net';
 
 export const CONTEXT_DEV_BASE_URL = 'https://api.context.dev/v1';

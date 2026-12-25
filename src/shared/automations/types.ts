@@ -264,7 +264,7 @@ export interface AutomationTestResultResponse {
 }
 
 export interface AutomationTemplatesResponse {
-  templates: import('./catalog').AutomationTemplateDefinition[]
+  templates: import('./catalog.js').AutomationTemplateDefinition[]
   capabilities: AutomationCapabilities
 }
 

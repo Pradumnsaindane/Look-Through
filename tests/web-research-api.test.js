@@ -1,7 +1,26 @@
-import test from 'node:test'
+import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
+import { createServer } from 'vite'
 
-import { handleWebResearch, _clearWebResearchRateLimitForTests } from '../api/web-research.ts'
+let vite
+let handleWebResearch
+let _clearWebResearchRateLimitForTests
+
+before(async () => {
+  vite = await createServer({
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+    logLevel: 'error',
+  })
+  const module = await vite.ssrLoadModule('/api/web-research.ts')
+  handleWebResearch = module.handleWebResearch
+  _clearWebResearchRateLimitForTests = module._clearWebResearchRateLimitForTests
+})
+
+after(async () => {
+  if (vite) await vite.close()
+})
+
 class AuthError extends Error {
   constructor(status, code, message) { super(message); this.name='AuthError'; this.status=status; this.code=code }
 }

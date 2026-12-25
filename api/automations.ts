@@ -1,4 +1,4 @@
-import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
+import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session.js'
 import {
   activateAutomation,
   createAutomation,
@@ -11,7 +11,7 @@ import {
   getTestData,
   listAutomations,
   saveDraft,
-} from '../src/server/modules/automations/service'
+} from '../src/server/modules/automations/service.js'
 import {
   bodyOf,
   fail,
@@ -20,7 +20,7 @@ import {
   textValue,
   type AutomationApiRequest,
   type AutomationApiResponse,
-} from '../src/server/modules/automations/http'
+} from '../src/server/modules/automations/http.js'
 
 export default async function handler(req: AutomationApiRequest, res: AutomationApiResponse) {
   res.setHeader?.('Content-Type', 'application/json; charset=utf-8')

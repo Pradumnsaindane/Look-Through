@@ -1,17 +1,17 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
-import { AppError } from '../../../shared/errors/AppError'
+import { AppError } from '../../../shared/errors/AppError.js'
 import {
   ACTION_DEFINITIONS,
   AUTOMATION_CATEGORIES,
   AUTOMATION_TEMPLATES,
   getActionDefinition,
   getTriggerDefinition,
-} from '../../../shared/automations/catalog'
+} from '../../../shared/automations/catalog.js'
 import {
   formatValidationErrors,
   normalizeDefinitionIds,
   validateWorkflowDefinition,
-} from '../../../shared/automations/validation'
+} from '../../../shared/automations/validation.js'
 import type {
   AutomationCapabilities,
   AutomationDetail,
@@ -25,8 +25,8 @@ import type {
   ExecutionStepRecord,
   ExecutionSummary,
   WorkflowDefinition,
-} from '../../../shared/automations/types'
-import { db } from '../../persistence/drizzle'
+} from '../../../shared/automations/types.js'
+import { db } from '../../persistence/drizzle.js'
 import {
   automationExecutions,
   automationExecutionSteps,
@@ -39,15 +39,15 @@ import {
   type AutomationExecutionRow,
   type AutomationRow,
   type AutomationVersionRow,
-} from '../../persistence/schema'
-import { executeNativeAction } from './actions'
+} from '../../persistence/schema.js'
+import { executeNativeAction } from './actions.js'
 import {
   computeNextRun,
   MAX_TOTAL_EXECUTION_MS,
   runDefinition,
   type ExecutionContext,
   type StepExecution,
-} from './engine'
+} from './engine.js'
 import {
   capabilitiesFromPermissions,
   daysPastDue,
@@ -70,8 +70,8 @@ import {
   resolveActorPermissions,
   summarizeAutomations,
   updateTriggerRunState,
-} from './repository'
-import { safeErrorMessage, sanitizeForHistory } from './sanitize'
+} from './repository.js'
+import { safeErrorMessage, sanitizeForHistory } from './sanitize.js'
 
 export interface AutomationActor {
   organizationId: string

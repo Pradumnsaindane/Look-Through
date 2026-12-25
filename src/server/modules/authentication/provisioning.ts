@@ -1,7 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm'
-import { withTransaction } from '../../persistence/drizzle'
-import { memberships, organizations, permissions, rolePermissions, roles, users } from '../../persistence/schema'
-import { rolePermissions as policyRolePermissions } from '../authorization/policy'
+import { withTransaction } from '../../persistence/drizzle.js'
+import { memberships, organizations, permissions, rolePermissions, roles, users } from '../../persistence/schema.js'
+import { rolePermissions as policyRolePermissions } from '../authorization/policy.js'
 
 export interface SessionIdentity {
   id: string

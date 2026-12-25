@@ -1,9 +1,9 @@
 import { and, eq } from 'drizzle-orm'
-import { db } from '../../persistence/drizzle'
-import { activities, customers, notifications, tasks } from '../../persistence/schema'
-import type { ActionInputValue } from '../../../shared/automations/types'
-import { AutomationActionError, type ActionExecutionRequest } from './engine'
-import { isUuid } from './repository'
+import { db } from '../../persistence/drizzle.js'
+import { activities, customers, notifications, tasks } from '../../persistence/schema.js'
+import type { ActionInputValue } from '../../../shared/automations/types.js'
+import { AutomationActionError, type ActionExecutionRequest } from './engine.js'
+import { isUuid } from './repository.js'
 
 const TASK_PRIORITIES = ['low', 'medium', 'high', 'urgent'] as const
 const TASK_STATUSES = ['todo', 'in_progress', 'done', 'cancelled'] as const

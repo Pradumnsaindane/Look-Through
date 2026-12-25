@@ -10,8 +10,8 @@ type VercelResponse = {
   json: (body: unknown) => VercelResponse
   setHeader?: (name: string, value: string) => void
 }
-import { db } from '../src/server/persistence/drizzle'
-import { authFailure, requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
+import { db } from '../src/server/persistence/drizzle.js'
+import { authFailure, requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader?.('Content-Type', 'application/json; charset=utf-8')

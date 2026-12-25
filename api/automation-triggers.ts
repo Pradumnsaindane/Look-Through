@@ -1,11 +1,11 @@
-import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
-import { processDueTriggers } from '../src/server/modules/automations/triggers'
+import { requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session.js'
+import { processDueTriggers } from '../src/server/modules/automations/triggers.js'
 import {
   fail,
   handleAutomationError,
   type AutomationApiRequest,
   type AutomationApiResponse,
-} from '../src/server/modules/automations/http'
+} from '../src/server/modules/automations/http.js'
 
 /**
  * Authenticated, org-scoped trigger check. Runs due schedules and overdue invoice/task events
