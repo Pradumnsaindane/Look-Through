@@ -8,8 +8,7 @@ import {
   CheckSquare, 
   IndianRupee, 
   ArrowRight, 
-  Sparkles,
-  Command
+  Sparkles
 } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
 
@@ -116,7 +115,7 @@ export const CommandMenu: React.FC = () => {
       onClick={() => setIsCommandMenuOpen(false)}
     >
       <div 
-        className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="lt-dialog w-full max-w-2xl flex flex-col max-h-[80vh]"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

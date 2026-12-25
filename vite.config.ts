@@ -13,12 +13,14 @@ type DevRequest = {
 
 type DevResponse = {
   statusCode: number
-  setHeader(name: string, value: string): void
+  setHeader(name: string, value: string | string[]): void
+  getHeader?(name: string): string | string[] | number | undefined
   end(chunk?: string): void
 }
 
 type ApiRequest = {
   method?: string
+  url?: string
   query?: Record<string, string | string[] | undefined>
   body?: unknown
   headers?: Record<string, string | string[] | undefined>
@@ -39,7 +41,10 @@ function apiDevBridge(): Plugin {
         const res = rawResponse as unknown as DevResponse
         const url = (req.url ?? '').split('?')[0]
         if (!url.startsWith('/api/')) return next()
-        const name = url.slice('/api/'.length).replace(/[^a-zA-Z0-9_-]/g, '')
+        const isAuthRoute = url === '/api/auth' || url.startsWith('/api/auth/')
+        const name = isAuthRoute
+          ? 'auth'
+          : url.slice('/api/'.length).replace(/[^a-zA-Z0-9_-]/g, '')
         if (!name) return next()
 
         const chunks: Buffer[] = []
@@ -62,9 +67,13 @@ function apiDevBridge(): Plugin {
             const values = search.getAll(key)
             query[key] = values.length > 1 ? values : values[0]
           }
+          if (isAuthRoute) {
+            query.__auth_path = url === '/api/auth' ? '' : url.slice('/api/auth/'.length)
+          }
 
           const apiRequest: ApiRequest = {
             method: req.method,
+            url: req.url,
             query,
             body,
             headers: req.headers as Record<string, string | string[] | undefined>,
@@ -72,6 +81,7 @@ function apiDevBridge(): Plugin {
 
           let statusCode = 200
           let payload: unknown
+          let rawPayload: string | undefined
           const apiResponse = {
             status(code: number) {
               statusCode = code
@@ -81,7 +91,11 @@ function apiDevBridge(): Plugin {
               payload = body
               return apiResponse
             },
-            setHeader(name: string, value: string) {
+            send(body: string) {
+              rawPayload = body
+              return apiResponse
+            },
+            setHeader(name: string, value: string | string[]) {
               res.setHeader(name, value)
             },
           }
@@ -90,10 +104,14 @@ function apiDevBridge(): Plugin {
             const module = await server.ssrLoadModule(`/api/${name}.ts`)
             if (typeof module.default !== 'function') return next()
             await module.default(apiRequest, apiResponse)
-            if (payload === undefined) return next()
+            if (payload === undefined && rawPayload === undefined) return next()
             res.statusCode = statusCode
-            res.setHeader('Content-Type', 'application/json; charset=utf-8')
-            res.end(JSON.stringify(payload))
+            if (payload !== undefined) {
+              res.setHeader('Content-Type', 'application/json; charset=utf-8')
+              res.end(JSON.stringify(payload))
+            } else {
+              res.end(rawPayload ?? '')
+            }
           } catch (error) {
             console.error(`[api-dev] /api/${name} failed`, error)
             res.statusCode = 500

@@ -9,6 +9,8 @@ export const permissions = [
   'expenses.read', 'expenses.create', 'expenses.update', 'expenses.approve',
   'tasks.read', 'tasks.create', 'tasks.update', 'tasks.delete',
   'analytics.read', 'ai.read', 'ai.execute', 'settings.manage',
+  'automations.read', 'automations.create', 'automations.update',
+  'automations.activate', 'automations.execute', 'automations.delete',
 ] as const
 export type PermissionKey = (typeof permissions)[number]
 
@@ -18,9 +20,9 @@ const write = (resource: string) => [`${resource}.create`, `${resource}.update`]
 export const rolePermissions: Record<Role, readonly PermissionKey[]> = {
   Owner: permissions,
   Admin: permissions.filter((permission) => permission !== 'settings.manage'),
-  Manager: [...['customers.read', 'customers.create', 'customers.update', 'leads.read', 'leads.create', 'leads.update', 'deals.read', 'deals.create', 'deals.update', 'invoices.read', 'invoices.create', 'invoices.update', 'expenses.read', 'expenses.update', 'expenses.approve', 'tasks.read', 'tasks.create', 'tasks.update', 'tasks.delete', 'analytics.read', 'ai.read', 'ai.execute'] as PermissionKey[]],
-  Employee: [read('customers'), ...write('customers'), read('leads'), ...write('leads'), read('deals'), ...write('deals'), read('invoices'), ...write('invoices'), read('expenses'), 'expenses.update', read('tasks'), ...write('tasks'), 'analytics.read', 'ai.read'] as PermissionKey[],
-  Viewer: ['customers.read', 'leads.read', 'deals.read', 'invoices.read', 'expenses.read', 'tasks.read', 'analytics.read', 'ai.read'],
+  Manager: [...['customers.read', 'customers.create', 'customers.update', 'leads.read', 'leads.create', 'leads.update', 'deals.read', 'deals.create', 'deals.update', 'invoices.read', 'invoices.create', 'invoices.update', 'expenses.read', 'expenses.update', 'expenses.approve', 'tasks.read', 'tasks.create', 'tasks.update', 'tasks.delete', 'analytics.read', 'ai.read', 'ai.execute', 'automations.read', 'automations.create', 'automations.update', 'automations.activate', 'automations.execute'] as PermissionKey[]],
+  Employee: [read('customers'), ...write('customers'), read('leads'), ...write('leads'), read('deals'), ...write('deals'), read('invoices'), ...write('invoices'), read('expenses'), 'expenses.update', read('tasks'), ...write('tasks'), 'analytics.read', 'ai.read', 'automations.read', 'automations.create', 'automations.update', 'automations.execute'] as PermissionKey[],
+  Viewer: ['customers.read', 'leads.read', 'deals.read', 'invoices.read', 'expenses.read', 'tasks.read', 'analytics.read', 'ai.read', 'automations.read'],
 }
 
 export function hasPermission(userRoles: readonly string[], permission: PermissionKey): boolean {

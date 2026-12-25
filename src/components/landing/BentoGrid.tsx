@@ -23,7 +23,7 @@ export const BentoGrid: React.FC = () => {
         <article className="lp-tile is-wide is-tall lp-reveal">
           <span className="lp-tile-icon"><Network size={18} /></span>
           <h3>Connected context</h3>
-          <p>Meetings, tasks, projects, learning, and operational records reference each other, so opening one item reveals the rest of the story.</p>
+          <p>Customer records, tasks, finance entries, and operational records reference each other, so opening one item reveals the rest of the story.</p>
           <div className="lp-tile-visual lp-mini-rows">
             <div><b style={{ fontWeight: 600 }}>Client strategy review</b><span>MEETING</span></div>
             <div><b style={{ fontWeight: 600 }}>Revise statement of work</b><span>LINKED TASK</span></div>

@@ -1,122 +1,92 @@
 import React from 'react';
 import { CheckCircle2, Layers } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleCard, ModuleHeader, ModulePage, ModulePill } from '../ui/module';
+
+const PIPELINE = [
+  { step: 1, title: 'External system', desc: 'SaaS / bank / CRM' },
+  { step: 2, title: 'Connector & auth', desc: 'OAuth 2.0 / API key' },
+  { step: 3, title: 'Raw ingestion', desc: 'Webhooks & pollers' },
+  { step: 4, title: 'Validate & dedupe', desc: 'Schema checks' },
+  { step: 5, title: 'Canonical model', desc: 'Unified entity graph' },
+  { step: 6, title: 'Business OS', desc: 'Intelligence layer' },
+];
 
 export const IntegrationsView: React.FC = () => {
   const { integrations } = useBusiness();
 
-  const pipelineSteps = [
-    { step: 1, title: 'External System', desc: 'SaaS / Bank / CRM' },
-    { step: 2, title: 'Connector & Auth', desc: 'OAuth 2.0 / API Key' },
-    { step: 3, title: 'Raw Ingestion', desc: 'Webhooks & Pollers' },
-    { step: 4, title: 'Validation & Dedupe', desc: 'Schema checks' },
-    { step: 5, title: 'Canonical Model', desc: 'Unified Entity Graph' },
-    { step: 6, title: 'Business OS', desc: 'Intelligence Layer' },
-  ];
-
   return (
-    <div className="space-y-8 max-w-6xl mx-auto pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-          Integration Hub & Canonical Data Architecture
-        </h1>
-        <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-          Connect your financial accounts, CRM, calendar, and payment gateways into one normalized operational graph.
+    <ModulePage>
+      <ModuleHeader
+        eyebrow="System"
+        title="Integrations"
+        description="Connectors that would feed finance, CRM and calendar data into one normalized graph. None are configured in this workspace."
+      />
+
+      <ModuleCard
+        title="Ingestion & normalization pipeline"
+        meta={<ModulePill tone="warn">Not configured</ModulePill>}
+      >
+        <p className="mb-4 text-xs leading-relaxed text-slate-400">
+          This diagram shows the intended data flow. No connector is configured and no external data is syncing.
         </p>
-      </div>
-
-      {/* Canonical Data Architecture Pipeline Visualization */}
-      <div className="p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 shadow-xl space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Layers className="w-5 h-5 text-blue-400" />
-            <h2 className="text-sm font-bold text-slate-100 uppercase tracking-wider">
-              Canonical Ingestion & Normalization Pipeline
-            </h2>
-          </div>
-          <span className="text-[11px] font-mono text-slate-400 bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-full">
-            Not configured
-          </span>
-        </div>
-
-        <p className="text-xs text-slate-300">
-          This diagram shows the intended data flow. No connector is configured, and no external data is currently syncing.
-        </p>
-
-        {/* Pipeline Diagram */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-2">
-          {pipelineSteps.map(s => (
-            <div key={s.step} className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-center relative group">
-              <div className="text-[10px] font-mono font-bold text-blue-400 mb-1">Step 0{s.step}</div>
-              <div className="font-bold text-xs text-slate-100">{s.title}</div>
-              <div className="text-[10px] text-slate-400 mt-0.5">{s.desc}</div>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+          {PIPELINE.map((stage) => (
+            <div key={stage.step} className="rounded-xl border border-slate-800 p-3 text-center">
+              <div className="mb-1 font-mono text-[10px] font-bold text-blue-400">Step 0{stage.step}</div>
+              <div className="text-xs font-semibold text-slate-100">{stage.title}</div>
+              <div className="mt-0.5 text-[10px] text-slate-400">{stage.desc}</div>
             </div>
           ))}
         </div>
-      </div>
+      </ModuleCard>
 
-      {/* Connected Integrations Grid */}
-      <div className="space-y-4">
-        <h3 className="text-sm font-bold text-slate-200 uppercase tracking-wider">
-          Available Connectors ({integrations.length})
-        </h3>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {integrations.map(int => {
-            const isConnected = int.status === 'connected';
-
+      <ModuleCard title="Available connectors" meta={`${integrations.length} listed`}>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {integrations.map((integration) => {
+            const connected = integration.status === 'connected';
             return (
-              <div
-                key={int.id}
-                className={`p-5 rounded-2xl border transition-all flex flex-col justify-between ${
-                  isConnected
-                    ? 'bg-slate-900/90 border-slate-700/80 shadow-lg'
-                    : 'bg-slate-950/60 border-slate-800 opacity-100'
-                }`}
+              <article
+                key={integration.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-800 p-4"
               >
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        {int.category}
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                        {integration.category}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-100 mt-0.5">{int.name}</h4>
+                      <h3 className="mt-0.5 text-sm font-semibold text-slate-100">{integration.name}</h3>
                     </div>
-
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
-                      isConnected
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                        : 'bg-slate-800 text-slate-400 border-slate-700'
-                    }`}>
-                      {isConnected ? 'Connected' : 'Not connected'}
-                    </span>
+                    <ModulePill tone={connected ? 'ok' : 'neutral'}>
+                      {connected ? 'Connected' : 'Not configured'}
+                    </ModulePill>
                   </div>
 
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    {int.description}
-                  </p>
+                  <p className="text-xs leading-relaxed text-slate-400">{integration.description}</p>
 
-                  <div className="space-y-1">
-                    {int.features.map((feat, i) => (
-                      <div key={i} className="flex items-center gap-1.5 text-[11px] text-slate-300">
-                        <CheckCircle2 className="w-3 h-3 text-blue-400 shrink-0" />
-                        <span>{feat}</span>
-                      </div>
+                  <ul className="space-y-1">
+                    {integration.features.map((feature) => (
+                      <li key={feature} className="flex items-center gap-1.5 text-[11px] text-slate-300">
+                        <CheckCircle2 className="h-3 w-3 shrink-0 text-blue-400" />
+                        <span>{feature}</span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-slate-800/80 flex items-center justify-between">
-                  <span className="text-[10px] text-slate-400 font-mono">
-                    {isConnected && int.lastSynced ? `Synced: ${int.lastSynced}` : 'Setup unavailable'}
-                  </span>
+                <div className="mt-4 border-t border-slate-800 pt-3 text-[10px] font-mono text-slate-400">
+                  {connected && integration.lastSynced ? `Synced: ${integration.lastSynced}` : 'Setup unavailable'}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>
-      </div>
-    </div>
+      </ModuleCard>
+
+      <p className="flex items-center gap-2 text-xs text-slate-400">
+        <Layers size={13} /> No OAuth flow, credential form or connection action is available on this page.
+      </p>
+    </ModulePage>
   );
 };

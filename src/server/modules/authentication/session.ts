@@ -19,6 +19,7 @@ export class AuthError extends Error {
 
   constructor(status: 400 | 401 | 403 | 404 | 500, code: string, message: string) {
     super(message)
+    this.name = 'AuthError'
     this.status = status
     this.code = code
   }
@@ -30,19 +31,44 @@ const header = (request: ProtectedRequest, name: string) => {
 }
 
 const cookieHeader = (request: ProtectedRequest) => header(request, 'cookie')
+const authorizationHeader = (request: ProtectedRequest) => header(request, 'authorization')
 
-async function fetchVerifiedSession(request: ProtectedRequest) {
-  const baseUrl = process.env.NEON_AUTH_BASE_URL || process.env.VITE_NEON_AUTH_URL || process.env.NEON_AUTH_URL || process.env.BETTER_AUTH_URL
+export function getNeonAuthBaseUrl(): string {
+  const baseUrl =
+    process.env.NEON_AUTH_BASE_URL ||
+    process.env.VITE_NEON_AUTH_URL ||
+    process.env.NEON_AUTH_URL ||
+    process.env.BETTER_AUTH_URL
   if (!baseUrl) throw new AuthError(500, 'AUTH_NOT_CONFIGURED', 'Authentication service is not configured.')
-  const response = await fetch(`${baseUrl.replace(/\/$/, '')}/get-session`, {
-    headers: { cookie: cookieHeader(request), origin: process.env.VITE_NEON_AUTH_URL || baseUrl },
+  return baseUrl.replace(/\/$/, '')
+}
+
+export type VerifiedSession = {
+  user?: { id?: string; email?: string; name?: string | null }
+  session?: { userId?: string; activeOrganizationId?: string | null; expiresAt?: string | Date }
+}
+
+export async function fetchVerifiedSession(request: ProtectedRequest): Promise<VerifiedSession | null> {
+  const baseUrl = getNeonAuthBaseUrl()
+  const cookie = cookieHeader(request)
+  const authorization = authorizationHeader(request)
+  if (!cookie && !authorization) return null
+
+  const headers: Record<string, string> = {
+    origin: new URL(baseUrl).origin,
+  }
+  if (cookie) headers.cookie = cookie
+  if (authorization) headers.authorization = authorization
+
+  const response = await fetch(`${baseUrl}/get-session`, {
+    headers,
     cache: 'no-store',
   })
   if (!response.ok) return null
   const raw = await response.json() as {
-    user?: { id?: string }
+    user?: { id?: string; email?: string; name?: string | null }
     session?: { userId?: string; activeOrganizationId?: string | null; expiresAt?: string | Date }
-    data?: { user?: { id?: string }; session?: { userId?: string; activeOrganizationId?: string | null; expiresAt?: string | Date } }
+    data?: VerifiedSession
   }
   const payload = raw.data?.user ? raw.data : raw
   const userId = payload.user?.id

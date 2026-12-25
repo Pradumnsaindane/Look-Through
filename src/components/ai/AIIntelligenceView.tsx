@@ -1,6 +1,7 @@
 import React from 'react';
-import { Sparkles, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ArrowRight } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader } from '../ui/module';
 import { AIInsight } from '../../types';
 
 export const AIIntelligenceView: React.FC = () => {
@@ -33,25 +34,17 @@ export const AIIntelligenceView: React.FC = () => {
     },
     {
       level: 4,
-      name: 'ASK APPROVAL',
-      desc: 'Illustrative review stage; no approval workflow is wired',
+      name: 'APPROVE',
+      desc: 'Preview-only review; no approval queue is persisted',
       example: '“Review this draft. Nothing will be sent.”',
-      autonomy: 'Preview only',
-      badge: 'Safe Gate'
+      autonomy: 'Human review',
+      badge: 'Safe gate'
     },
     {
       level: 5,
       name: 'EXECUTE',
       desc: 'Unavailable — no action connector is configured',
       example: 'No external action is executed.',
-      autonomy: 'Not enabled',
-      badge: 'Unavailable'
-    },
-    {
-      level: 6,
-      name: 'AUTONOMOUS',
-      desc: 'Bounded Policy Automation',
-      example: 'No automation policy is configured.',
       autonomy: 'Not enabled',
       badge: 'Unavailable'
     },
@@ -75,36 +68,23 @@ export const AIIntelligenceView: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-6xl mx-auto pb-12">
-      {/* AI Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="p-1 rounded-md bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-300">
-              Embedded Intelligence Layer
-            </span>
+      <ModuleHeader
+        eyebrow="Intelligence"
+        title="AI intelligence"
+        description="Read-only questions run against authorized organization data. Action drafts are previews only; no external execution is configured."
+        actions={
+          <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1">
+            <a href="#ai-insights" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
+              Insights
+            </a>
+            <a href="#ai-framework" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
+              Framework
+            </a>
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-            AI insights and action previews
-          </h1>
-          <p className="text-xs text-slate-400 max-w-2xl">
-            Read-only questions use organization data. Action drafts are previews only; no external execution is configured.
-          </p>
-        </div>
+        }
+      />
 
-        <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1">
-          <a href="#ai-insights" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
-            Insights & Anomalies
-          </a>
-          <a href="#ai-framework" className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white">
-            Reference framework
-          </a>
-        </div>
-      </div>
-
-      {/* 6-Level Permission Model Interactive Visualizer */}
+      {/* READ → SUGGEST → PREPARE → APPROVE → EXECUTE reference ladder */}
       <div id="ai-framework" className="p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-slate-800 shadow-xl space-y-6">
         <div className="flex items-center justify-between">
           <div>

@@ -1,24 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  X, 
-  Building2, 
-  Mail, 
-  Phone, 
-  TrendingUp, 
-  AlertCircle, 
-  FileText, 
-  Briefcase, 
-  Clock, 
-  MessageSquare, 
-  Plus, 
-  Sparkles,
-  Send,
-  ExternalLink,
-  ShieldCheck,
-  CheckCircle2
-} from 'lucide-react';
+import { X, Mail, Phone, Sparkles } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
-import { Customer, Deal, Invoice } from '../../types';
 import { useCustomerProfile } from './customerApi';
 
 export const CustomerDetailDrawer: React.FC = () => {
@@ -31,6 +13,15 @@ export const CustomerDetailDrawer: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<'overview' | 'invoices' | 'deals' | 'activity' | 'notes'>('overview');
   const { data: profile, error: profileError } = useCustomerProfile(selectedCustomer?.id);
 
+  useEffect(() => {
+    if (!selectedCustomer) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setSelectedCustomer(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedCustomer, setSelectedCustomer]);
+
   if (!selectedCustomer) return null;
 
   const c = selectedCustomer;
@@ -40,15 +31,6 @@ export const CustomerDetailDrawer: React.FC = () => {
   const customerDeals = profile?.deals || [];
   const customerContacts = profile?.contacts || [];
   const customerEvents = profile?.activity || [];
-
-  useEffect(() => {
-    if (!selectedCustomer) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setSelectedCustomer(null);
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedCustomer, setSelectedCustomer]);
 
   const handleDraftAIFollowup = () => {
     openAIActionModal({

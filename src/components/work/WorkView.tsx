@@ -1,19 +1,7 @@
 import React, { useState } from 'react';
-import { 
-  CheckSquare, 
-  Plus, 
-  ArrowRight, 
-  Link as LinkIcon, 
-  CheckCircle2, 
-  Circle, 
-  Clock, 
-  Users, 
-  IndianRupee, 
-  Briefcase, 
-  FileText,
-  Sparkles
-} from 'lucide-react';
+import { Plus, Link as LinkIcon, CheckCircle2, Users, IndianRupee, Briefcase, FileText } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader, ModuleTabs } from '../ui/module';
 import { Task } from '../../types';
 import { updatePersistedTask, usePersistedTasks } from './tasksApi';
 
@@ -77,46 +65,31 @@ export const WorkView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Work Domain Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-            Work & Business Outcomes
-          </h1>
-          <p className="text-xs text-slate-400">
-            Connecting day-to-day operational execution directly to deals, customer health, invoices, and revenue.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1">
+      <ModuleHeader
+        eyebrow="Business"
+        title="Tasks"
+        description="Tasks saved to your workspace, with priorities, due dates and completion tracked over time."
+        actions={
+          <>
+            <ModuleTabs
+              label="Task views"
+              value={workSubTab === 'completed' ? 'completed' : 'today'}
+              onChange={setWorkSubTab}
+              items={[
+                { id: 'today', label: 'Open', count: pendingCount },
+                { id: 'completed', label: 'Completed', count: completedCount },
+              ]}
+            />
             <button
-              onClick={() => setWorkSubTab('today')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
-                workSubTab === 'today' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-              }`}
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
             >
-              Today ({pendingCount})
+              <Plus className="w-4 h-4" />
+              <span>New task</span>
             </button>
-            <button
-              onClick={() => setWorkSubTab('completed')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all ${
-                workSubTab === 'completed' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              Completed ({completedCount})
-            </button>
-          </div>
-
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Task</span>
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">

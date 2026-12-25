@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { ArrowRight, Eye, Lightbulb, ShieldCheck, Play, FilePen } from 'lucide-react';
+import { ArrowRight, Eye, ShieldCheck, Play, FilePen, Lightbulb } from 'lucide-react';
 import { safeFetchJson } from '../../../shared/http/safeFetch';
 import { Reveal, SectionHead, StateBox } from '../ui';
 import type { SectionCtx } from '../types';
 
 const LADDER = [
-  { n: '01', name: 'Read', body: 'Available: query authorized workspace data.', icon: <Eye /> },
-  { n: '02', name: 'Preview', body: 'Action drafts can be inspected; nothing is sent.', icon: <FilePen /> },
-  { n: '03', name: 'Approve', body: 'No approval workflow is connected.', icon: <ShieldCheck /> },
-  { n: '04', name: 'Execute', body: 'External actions are not available.', icon: <Play /> },
-  { n: '05', name: 'Automate', body: 'No automation policies are configured.', icon: <Lightbulb /> },
+  { n: '01', name: 'Read', body: 'Available now: grounded answers from authorized workspace records.', icon: <Eye /> },
+  { n: '02', name: 'Suggest', body: 'Available as guidance in the AI workspace; no action is taken.', icon: <Lightbulb /> },
+  { n: '03', name: 'Prepare', body: 'Drafts can be composed for review. Nothing is sent or saved as an action.', icon: <FilePen /> },
+  { n: '04', name: 'Approve', body: 'No approval workflow is connected. Drafts remain previews only.', icon: <ShieldCheck /> },
+  { n: '05', name: 'Execute', body: 'Not enabled. No external action connector is configured.', icon: <Play /> },
 ];
 /** Approved READ tools exposed by /api/ai. Each question maps to exactly one tool; no canned answers. */
 const QUESTIONS = [

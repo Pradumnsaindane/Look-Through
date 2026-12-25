@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Zap, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { authClient } from '../../auth/neonAuthClient';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader, ModulePage, ModuleStat, ModuleTabs } from '../ui/module';
 import { OperationalTodayItem } from '../../types';
 
 export const TodayView: React.FC = () => {
@@ -65,63 +66,38 @@ export const TodayView: React.FC = () => {
 
   const pendingExpenses = expenses.filter(e => e.status === 'pending_approval');
   const pendingExpenseTotal = pendingExpenses.reduce((total, expense) => total + expense.amount, 0);
+  const overdueInvoices = invoices.filter(invoice => invoice.status === 'overdue').length;
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Top Command Banner */}
-      <div className="p-6 md:p-8 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+    <ModulePage>
+      <ModuleHeader
+        eyebrow="Workspace"
+        title={userName ? `Today, ${userName}` : 'Today'}
+        description="Review tasks, invoices and expense records that need attention."
+      />
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <div className="lt-accent-badge p-1.5 rounded-lg">
-                <Zap className="w-4 h-4" />
-              </div>
-              <span className="lt-accent-text text-xs font-semibold uppercase tracking-wide">
-                Operational Command Center
-              </span>
-            </div>
-
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-              {userName ? `Good morning, ${userName}` : 'Good morning, welcome to Look Through'}
-            </h1>
-            <p className="text-sm text-slate-300 mt-1 max-w-xl">
-              Review tasks, invoices, and expense records that need attention.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-slate-950/70 border border-slate-800 shrink-0 w-full md:w-64" role="group" aria-label={`${totalCount} local records need review`}>
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="text-slate-400 font-semibold">Items to review</span>
-              <span className="text-slate-200 font-mono font-bold">{totalCount}</span>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              {totalCount === 0 ? 'No local records need review.' : 'Status changes stay in this browser.'}
-            </p>
-          </div>
-        </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <ModuleStat label="Items to review" value={totalCount} note="Browser-local records" tone={totalCount > 0 ? 'warn' : 'neutral'} />
+        <ModuleStat label="Pending expenses" value={pendingExpenses.length} note={pendingExpenses.length ? `₹${pendingExpenseTotal.toLocaleString('en-IN')} awaiting review` : 'Nothing awaiting review'} />
+        <ModuleStat label="Overdue invoices" value={overdueInvoices} note={overdueInvoices ? 'Past their due date' : 'Nothing overdue'} tone={overdueInvoices ? 'bad' : 'neutral'} />
       </div>
+
       <p className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-xs text-slate-400" role="note">
-        Records here are stored in this browser. Status changes do not process payments, send reminders, or notify requesters.
+        Records here are stored in this browser. Status changes do not process payments, send reminders or notify requesters.
       </p>
 
-      {/* Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 pb-1">
-        {(['All', 'Critical', 'High Priority', 'Upcoming', 'Decision'] as const).map(filter => (
-          <button
-            key={filter}
-            onClick={() => setActiveFilter(filter)}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all shrink-0 ${
-              activeFilter === filter
-                ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30'
-                : 'bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-            }`}
-          >
-            {filter}
-          </button>
-        ))}
-      </div>
+      <ModuleTabs
+        label="Today filters"
+        value={activeFilter}
+        onChange={setActiveFilter}
+        items={[
+          { id: 'All', label: 'All' },
+          { id: 'Critical', label: 'Critical' },
+          { id: 'High Priority', label: 'High priority' },
+          { id: 'Upcoming', label: 'Upcoming' },
+          { id: 'Decision', label: 'Decision' },
+        ]}
+      />
 
       {/* Action Items List */}
       <div className="grid grid-cols-1 gap-4">
@@ -221,6 +197,6 @@ export const TodayView: React.FC = () => {
           );
         })}
       </div>
-    </div>
+    </ModulePage>
   );
 };

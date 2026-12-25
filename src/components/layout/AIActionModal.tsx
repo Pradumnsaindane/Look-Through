@@ -22,7 +22,7 @@ export const AIActionModal: React.FC = () => {
       onClick={closeAIActionModal}
     >
       <div 
-        className="w-full max-w-2xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="lt-dialog w-full max-w-2xl flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

@@ -48,7 +48,7 @@ export const StoryTabletMockup: React.FC = () => {
 
           <span className="lt-t-live inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-mono font-medium">
             <span className="lt-t-live-dot w-1.5 h-1.5 rounded-full" />
-            <span className="hidden md:inline">LIVE SYNC</span>
+            <span className="hidden md:inline">ILLUSTRATIVE</span>
           </span>
         </div>
 

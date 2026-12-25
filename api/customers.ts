@@ -2,6 +2,7 @@ import { and, desc, eq, ilike, or, sql } from 'drizzle-orm'
 import { db } from '../src/server/persistence/drizzle'
 import { auditLogs, customers, deals, invoices } from '../src/server/persistence/schema'
 import { AuthError, authFailure, requireOrganizationContext, requirePermission } from '../src/server/modules/authentication/session'
+import { dispatchCustomerCreated } from '../src/server/modules/automations/triggers'
 
 type Request = { method?: string; query: Record<string, string | string[] | undefined>; body?: unknown; headers?: Record<string, string | string[] | undefined> }
 type Response = { status: (code: number) => Response; json: (body: unknown) => Response; setHeader?: (name: string, value: string) => void }
@@ -55,6 +56,14 @@ export default async function handler(req: Request, res: Response) {
       if (!input.name || input.name.length > 160) return fail(res, 422, 'VALIDATION_ERROR', 'A customer name is required.')
       const [created] = await db.insert(customers).values({ organizationId, name: input.name, email: input.email || null, phone: input.phone || null }).returning()
       await audit(organizationId, actorId, 'customer.created', created.id)
+      try {
+        await dispatchCustomerCreated({
+          organizationId,
+          customer: { id: created.id, name: created.name, email: created.email, phone: created.phone, status: created.status },
+        })
+      } catch {
+        console.error('[customers] automation trigger dispatch failed')
+      }
       return res.status(201).json({ ok: true, data: created })
     }
     if (!input.id) return fail(res, 422, 'VALIDATION_ERROR', 'Customer id is required.')

@@ -6,8 +6,10 @@ export type NavigationTab =
   | 'work' 
   | 'analytics' 
   | 'ai' 
+  | 'automations'
   | 'alerts' 
   | 'integrations' 
+  | 'web-research'
   | 'settings';
 
 export type CustomerSubTab = 'customers' | 'leads' | 'deals' | 'activity';

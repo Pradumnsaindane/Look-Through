@@ -41,7 +41,7 @@ export const NotificationDrawer: React.FC = () => {
       onClick={() => setIsNotificationsOpen(false)}
     >
       <div 
-        className="w-full max-w-md bg-slate-900 border-l border-slate-800 h-full shadow-2xl flex flex-col animate-in slide-in-from-right duration-200"
+        className="lt-dialog w-full max-w-md h-full flex flex-col animate-in slide-in-from-right duration-200"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

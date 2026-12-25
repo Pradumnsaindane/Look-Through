@@ -11,7 +11,7 @@ export const WalkthroughSection: React.FC = () => {
       <div className="story-split-heading">
         <h2 id="lp-walkthrough-title" className="lp-h2 lp-reveal">A day in the<br /><em>workspace.</em></h2>
         <p className="lp-reveal">
-          The same workflow runs on a phone between meetings and on a desk at the start of the week — five
+          The same workflow runs on a phone between customer calls and on a desk at the start of the week — five
           steps, no context switching.
         </p>
       </div>

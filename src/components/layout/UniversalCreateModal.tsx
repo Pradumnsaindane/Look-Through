@@ -6,9 +6,7 @@ import {
   Users, 
   Briefcase, 
   CheckSquare, 
-  Receipt, 
-  ArrowRight,
-  CheckCircle2
+  Receipt
 } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
 import { createPersistedTask } from '../work/tasksApi';
@@ -196,7 +194,7 @@ export const UniversalCreateModal: React.FC = () => {
       onClick={() => setIsCreateModalOpen(false)}
     >
       <div 
-        className="w-full max-w-xl bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="lt-dialog w-full max-w-xl flex flex-col max-h-[90vh]"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

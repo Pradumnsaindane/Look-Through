@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { LookThroughMark } from '../brand/LookThroughMark';
+import { useSessionUser } from '../immersive/hooks';
 import { goTo, jumpTo } from './navigation';
 
 type FooterLink = { label: string; kind: 'section'; id: string } | { label: string; kind: 'route'; path: string };
@@ -14,44 +15,46 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: 'Features', kind: 'section', id: 'features' },
       { label: 'How it works', kind: 'section', id: 'how-it-works' },
       { label: 'Walkthrough', kind: 'section', id: 'walkthrough' },
-      { label: 'Pricing', kind: 'section', id: 'pricing' },
+      { label: 'Plans', kind: 'section', id: 'pricing' },
     ],
   },
   {
-    title: 'Company',
+    title: 'Trust & Security',
     links: [
-      { label: 'About', kind: 'section', id: 'about' },
-      { label: 'Customers', kind: 'section', id: 'customers' },
+      { label: 'Security architecture', kind: 'section', id: 'security' },
       { label: 'Contact', kind: 'section', id: 'contact' },
     ],
   },
   {
-    title: 'Resources',
+    title: 'Workspace',
     links: [
       { label: 'FAQ', kind: 'section', id: 'faq' },
-      { label: 'Product story', kind: 'route', path: '/intro' },
-      { label: 'Open workspace', kind: 'route', path: '/dashboard' },
+      { label: 'Log in', kind: 'route', path: '/login' },
+      { label: 'Create account', kind: 'route', path: '/signup' },
+      { label: 'Open dashboard', kind: 'route', path: '/dashboard' },
     ],
-  },
-  {
-    title: 'Legal',
-    links: [],
   },
 ];
 
 export const CtaSection: React.FC = () => {
+  const { state } = useSessionUser();
+  const isAuthenticated = state === 'authenticated';
+
   return (
     <section className="story-section" aria-labelledby="lp-cta-title">
         <div className="lp-cta lp-reveal">
           <span className="lp-label">Your operating view</span>
           <h2 id="lp-cta-title">See what matters.<br />Act with clarity.</h2>
           <p>
-            Start from an empty workspace or explore the product before anyone signs in. Everything on this
-            page links to a real destination.
+            Create an organization workspace in seconds, or sign in to continue working with your existing records.
           </p>
           <div className="lp-hero-actions" style={{ marginTop: 4 }}>
-            <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-              Open Look Through <ArrowRight size={16} />
+            <button
+              type="button"
+              className="lp-pill-btn"
+              onClick={() => goTo(isAuthenticated ? '/dashboard' : '/signup')}
+            >
+              {isAuthenticated ? 'Open dashboard' : 'Create your workspace'} <ArrowRight size={16} />
             </button>
             <button type="button" className="lp-pill-btn is-ghost" onClick={() => jumpTo('contact')}>
               Talk to the team
@@ -72,7 +75,7 @@ export const LandingFooter: React.FC = () => {
     <footer className="lp-footer">
         <div className="lp-footer-brand">
           <LookThroughMark showWordmark />
-          <p>The connected workspace for teams who run meetings, projects, learning, and operations together.</p>
+          <p>The connected workspace for teams who run customers, tasks, and operations together.</p>
         </div>
 
         {columns.map((column) => (
@@ -83,13 +86,12 @@ export const LandingFooter: React.FC = () => {
                 {link.label}
               </button>
             ))}
-            {column.title === 'Legal' && <span className="lp-footer-pending">Privacy, terms, and security pages — content coming soon</span>}
           </div>
         ))}
 
         <div className="lp-footer-base">
           <span>© {currentYear} Look Through. Built for clearer decisions.</span>
-          <span>Testimonials, logos, and pricing shown only when verified.</span>
+          <span>Organization-scoped data · Role-based permissions · Approval-gated AI</span>
         </div>
       </footer>
   );

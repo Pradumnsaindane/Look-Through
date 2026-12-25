@@ -1,46 +1,63 @@
 import React from 'react';
-import { Quote, Users } from 'lucide-react';
+import { Lock, ShieldCheck, Users } from 'lucide-react';
 import { useReveal } from './useReveal';
 import { DemoVideoPlayer } from './DemoVideoPlayer';
 
-const testimonials = [
-  { tag: 'Team story', body: 'Content coming soon', detail: 'Verified customer quotes are published here once approved by the customer.' },
-  { tag: 'Rollout story', body: 'Content coming soon', detail: 'We do not publish anonymised numbers or logos that have not been confirmed.' },
-  { tag: 'Learning program', body: 'Content coming soon', detail: 'Case studies for learning teams are being prepared with the teams involved.' },
+const securityPillars = [
+  {
+    icon: Lock,
+    title: 'Server-verified sessions',
+    body: 'Every API request verifies the Neon Auth session cookie server-side before loading or mutating any organization data.',
+    footer: 'HTTP-only same-origin cookies',
+  },
+  {
+    icon: Users,
+    title: 'Organization isolation',
+    body: 'Identity, organization ID, and role permissions are derived from PostgreSQL memberships—never accepted from client headers or payloads.',
+    footer: 'Owner · Admin · Manager · Employee · Viewer',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Approval-gated AI actions',
+    body: 'AI workflows inspect only authorized records in your active organization and prepare drafts for explicit human approval.',
+    footer: 'Auditable runs & SSRF-protected research',
+  },
 ];
 
-const teamRoles = ['Founder', 'Product', 'Engineering', 'Customer success'];
+const architectureSpecs = [
+  { label: 'Authentication', value: 'Neon Auth / Better Auth' },
+  { label: 'Data isolation', value: 'Organization-scoped queries' },
+  { label: 'Access control', value: 'Role-based permissions' },
+  { label: 'Audit trail', value: 'Persisted action logs' },
+];
 
 export const ProofSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
 
   return (
     <>
-      <section id="customers" ref={ref} className="story-section" aria-labelledby="lp-proof-title">
-        <div className="lp-label">Evidence over invention</div>
+      <section id="security" ref={ref} className="story-section" aria-labelledby="lp-security-title">
+        <div className="lp-label">Security &amp; product architecture</div>
         <div className="story-split-heading">
-          <h2 id="lp-proof-title" className="lp-h2 lp-reveal">Proof when it is<br /><em>actually verified.</em></h2>
+          <h2 id="lp-security-title" className="lp-h2 lp-reveal">Built with server-enforced<br /><em>boundaries from day one.</em></h2>
           <p className="lp-reveal">
-            Customer logos, quotes, and metrics only appear here once they have been confirmed by the customer.
-            Until then, the proof layer stays clearly labelled.
+            Look Through separates public product pages from organization-backed data. Guests cannot query
+            customer, financial, or AI endpoints without a verified session and active organization membership.
           </p>
         </div>
 
-        <div className="lp-logo-wall" aria-label="Customer logos — placeholders">
-          {['Logo placeholder', 'Logo placeholder', 'Logo placeholder', 'Logo placeholder', 'Logo placeholder', 'Logo placeholder'].map((label, index) => (
-            <div className="lp-logo-box" key={index}>{label}</div>
-          ))}
-        </div>
-
         <div className="lp-proof-grid">
-          {testimonials.map((item, index) => (
-            <article className="lp-proof-card lp-reveal" key={item.tag} style={{ transitionDelay: `${index * 80}ms` }}>
-              <Quote size={22} aria-hidden="true" />
-              <h3>{item.body}</h3>
-              <p>{item.detail}</p>
-              <footer>{item.tag} — awaiting customer approval</footer>
-            </article>
-          ))}
+          {securityPillars.map((item, index) => {
+            const Icon = item.icon;
+            return (
+              <article className="lp-proof-card lp-reveal" key={item.title} style={{ transitionDelay: `${index * 80}ms` }}>
+                <Icon size={22} aria-hidden="true" />
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                <footer>{item.footer}</footer>
+              </article>
+            );
+          })}
         </div>
 
         <div className="lp-video" aria-label="Product Walkthrough Video" style={{ padding: 0, border: 'none', background: 'transparent', minHeight: 'unset' }}>
@@ -49,21 +66,20 @@ export const ProofSection: React.FC = () => {
       </section>
 
       <section id="about" className="story-section" aria-labelledby="lp-about-title">
-        <div className="lp-label">About Look Through</div>
+        <div className="lp-label">Platform foundations</div>
         <div className="story-split-heading">
-          <h2 id="lp-about-title" className="lp-h2">Built for people who<br /><em>run the work.</em></h2>
+          <h2 id="lp-about-title" className="lp-h2">Built for teams who<br /><em>run the work.</em></h2>
           <p className="lp-lead">
-            Look Through exists for corporate teams and learning professionals who manage meetings, projects,
-            operations, and decisions at the same time — and lose time to the gaps between tools.
+            Look Through brings customer records, deals, invoices, tasks, and grounded AI intelligence into one
+            operating system—without sacrificing data isolation or auditability.
           </p>
         </div>
 
         <div className="lp-team">
-          {teamRoles.map((role) => (
-            <article className="lp-team-card" key={role}>
-              <span className="lp-team-avatar" aria-hidden="true"><Users size={20} /></span>
-              <strong>Content coming soon</strong>
-              <small>{role}</small>
+          {architectureSpecs.map((spec) => (
+            <article className="lp-team-card" key={spec.label}>
+              <strong>{spec.value}</strong>
+              <small>{spec.label}</small>
             </article>
           ))}
         </div>

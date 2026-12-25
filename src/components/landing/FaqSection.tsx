@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useReveal } from './useReveal';
 
 const faqs: [string, string][] = [
-  ['What does Look Through replace?', 'It gives a team one operating view for meetings, work, learning, and decisions instead of asking everyone to search across disconnected tools.'],
+  ['What does Look Through replace?', 'It gives a team one operating view for customer records, tasks, dashboard metrics, and finance entries instead of asking everyone to search across disconnected tools.'],
   ['Can I start with an empty workspace?', 'Yes. New workspaces begin empty. You add the records that matter to your team, and demo context stays separate from real data.'],
   ['How does the AI assistant work?', 'The assistant reads authorized records, explains verified signals, and prepares a recommendation for your review. It never silently executes consequential changes.'],
   ['Do I need an accounting integration?', 'No. You can start by recording supported income, expenses, invoices, and payments directly. Integrations are shown only when they are actually configured.'],

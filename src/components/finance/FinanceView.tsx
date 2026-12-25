@@ -10,6 +10,7 @@ import {
   CartesianGrid 
 } from 'recharts';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader, ModuleTabs } from '../ui/module';
 
 const formatINR = (val: number) => {
   if (Math.abs(val) >= 10000000) {
@@ -117,7 +118,7 @@ export const FinanceView: React.FC = () => {
 
   if (invoices.length === 0 && expenses.length === 0) {
     return <div className="mx-auto max-w-4xl rounded-2xl border border-dashed border-slate-700 bg-slate-900/70 p-10 text-center">
-      <h1 className="text-2xl font-extrabold text-slate-100">Financial Domain & Treasury</h1>
+      <h1 className="text-2xl font-extrabold text-slate-100">Finance</h1>
       <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-400">No browser-local invoice or expense records are available. Metrics remain blank rather than showing sample numbers.</p>
       <button onClick={() => setIsCreateModalOpen(true)} className="mt-6 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500">Add financial record</button>
     </div>;
@@ -144,44 +145,33 @@ export const FinanceView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Finance Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-            Financial Domain & Treasury
-          </h1>
-          <p className="text-xs text-slate-400">
-            Browser-local invoice and expense records. Payments, reminders, and approvals are not processed.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {/* Subtabs */}
-          <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1 overflow-x-auto">
-            {(['overview', 'invoices', 'expenses', 'receivables'] as const).map(tab => (
-              <button
-                key={tab}
-                onClick={() => setFinanceSubTab(tab)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-all shrink-0 ${
-                  financeSubTab === tab
-                    ? 'bg-blue-600 text-white shadow'
-                    : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>New Transaction</span>
-          </button>
-        </div>
-      </div>
+      <ModuleHeader
+        eyebrow="Business"
+        title="Finance"
+        description="Browser-local invoice and expense records. Payments, reminders and approvals are not processed."
+        actions={
+          <>
+            <ModuleTabs
+              label="Finance views"
+              value={financeSubTab}
+              onChange={setFinanceSubTab}
+              items={[
+                { id: 'overview', label: 'Overview' },
+                { id: 'invoices', label: 'Invoices' },
+                { id: 'expenses', label: 'Expenses' },
+                { id: 'receivables', label: 'Receivables' },
+              ]}
+            />
+            <button
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>New transaction</span>
+            </button>
+          </>
+        }
+      />
 
       {/* 6 Key Financial Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">

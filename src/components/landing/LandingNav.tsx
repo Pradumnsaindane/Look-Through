@@ -1,23 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { LookThroughMark } from '../brand/LookThroughMark';
+import { useSessionUser } from '../immersive/hooks';
 import { goTo, jumpTo } from './navigation';
 
 type NavItem = { id: string; label: string };
 
 const navItems: NavItem[] = [
+  { id: 'preview', label: 'Product' },
   { id: 'features', label: 'Features' },
   { id: 'how-it-works', label: 'How it works' },
-  { id: 'walkthrough', label: 'Walkthrough' },
-  { id: 'customers', label: 'Customers' },
-  { id: 'pricing', label: 'Pricing' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'security', label: 'Security' },
+  { id: 'about', label: 'About' },
 ];
 
 type LandingNavProps = { dark?: boolean; onThemeToggle?: () => void };
 
 export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeToggle }) => {
   const [open, setOpen] = useState(false);
+  const { state } = useSessionUser();
+  const isAuthenticated = state === 'authenticated';
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +47,7 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
   return (
     <>
       <header className="lp-nav">
-        <a className="lp-nav-brand" href="/intro" onClick={goHome} aria-label="Look Through home">
+        <a className="lp-nav-brand" href="/" onClick={goHome} aria-label="Look Through home">
           <LookThroughMark showWordmark />
         </a>
 
@@ -67,9 +69,20 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
           >
             {dark ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-            Look workspace
-          </button>
+          {isAuthenticated ? (
+            <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
+              Open dashboard
+            </button>
+          ) : (
+            <>
+              <button type="button" className="lp-pill-btn is-ghost" onClick={() => goTo('/login')}>
+                Sign In
+              </button>
+              <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
+                Get Started
+              </button>
+            </>
+          )}
           <button
             type="button"
             className="lp-icon-btn lp-burger"
@@ -95,9 +108,21 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
             Contact
             <span aria-hidden="true">→</span>
           </button>
-          <button type="button" className="lp-mobile-cta" onClick={() => goTo('/dashboard')}>
-            Look workspace
-          </button>
+          {isAuthenticated ? (
+            <button type="button" className="lp-mobile-cta" onClick={() => { setOpen(false); goTo('/dashboard'); }}>
+              Open dashboard
+            </button>
+          ) : (
+            <>
+              <button type="button" onClick={() => { setOpen(false); goTo('/login'); }}>
+                Sign In
+                <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" className="lp-mobile-cta" onClick={() => { setOpen(false); goTo('/dashboard'); }}>
+                Get Started
+              </button>
+            </>
+          )}
         </div>
       )}
     </>

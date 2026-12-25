@@ -1,0 +1,410 @@
+/*
+ * Shared module design system.
+ * Every authenticated module renders inside `.lt-immersive`, so these rules consume the
+ * immersive theme tokens (light + dark) instead of hard-coded colours.
+ */
+
+.lt-mu-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.lt-mu-page.is-narrow { max-width: 920px; }
+
+/* ── header ── */
+.lt-mu-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.lt-mu-header-copy { min-width: 0; max-width: 720px; }
+
+.lt-mu-eyebrow {
+  margin: 0 0 6px;
+  font-family: var(--dp-typography-mono, ui-monospace, monospace);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lt-mu-header h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.1vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.lt-mu-desc {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.lt-mu-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── tabs ── */
+.lt-mu-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-2) 88%, transparent);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.lt-mu-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.lt-mu-tab:hover { color: var(--ink); }
+
+.lt-mu-tab.is-active {
+  background: color-mix(in srgb, var(--accent) 12%, var(--bg-2));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.lt-mu-tab svg { width: 14px; height: 14px; }
+
+.lt-mu-tab-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── cards ── */
+.lt-mu-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+  overflow: hidden;
+}
+
+.lt-mu-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lt-mu-card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; min-width: 0; }
+
+.lt-mu-card-title h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--ink);
+}
+
+.lt-mu-card-title span { font-size: 11.5px; color: var(--muted); }
+
+.lt-mu-card-actions { display: flex; align-items: center; gap: 8px; }
+
+.lt-mu-card-body { padding: 18px; }
+.lt-mu-card-body.is-flush { padding: 0; }
+
+/* ── stats ── */
+.lt-mu-stat {
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+}
+
+.lt-mu-stat-label {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lt-mu-stat-value {
+  margin: 8px 0 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lt-mu-stat-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+
+.lt-mu-stat.tone-warn .lt-mu-stat-value { color: var(--status-warning); }
+.lt-mu-stat.tone-bad .lt-mu-stat-value { color: var(--status-danger); }
+.lt-mu-stat.tone-ok .lt-mu-stat-value { color: var(--status-positive); }
+
+/* ── pills ── */
+.lt-mu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.lt-mu-pill.tone-accent { border-color: color-mix(in srgb, var(--accent) 32%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.lt-mu-pill.tone-ok { border-color: color-mix(in srgb, var(--status-positive) 34%, transparent); background: color-mix(in srgb, var(--status-positive) 10%, transparent); color: var(--status-positive); }
+.lt-mu-pill.tone-warn { border-color: color-mix(in srgb, var(--status-warning) 36%, transparent); background: color-mix(in srgb, var(--status-warning) 10%, transparent); color: var(--status-warning); }
+.lt-mu-pill.tone-bad { border-color: color-mix(in srgb, var(--status-danger) 36%, transparent); background: color-mix(in srgb, var(--status-danger) 10%, transparent); color: var(--status-danger); }
+
+/* ── toolbar & fields ── */
+.lt-mu-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-2);
+}
+
+.lt-mu-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+.lt-mu-field-label { font-size: 12px; font-weight: 550; color: var(--ink); }
+
+.lt-mu-field-hint { font-size: 11.5px; color: var(--muted); }
+
+.lt-mu-field input,
+.lt-mu-field select,
+.lt-mu-field textarea {
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 13px;
+  outline: none;
+}
+
+.lt-mu-field input:focus,
+.lt-mu-field select:focus,
+.lt-mu-field textarea:focus {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+/* ── buttons ── */
+.lt-mu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.lt-mu-btn svg { width: 14px; height: 14px; }
+
+.lt-mu-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, var(--bg-2)); }
+
+.lt-mu-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.lt-mu-btn.is-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lt-mu-btn.is-primary:hover:not(:disabled) { background: var(--accent-2); border-color: var(--accent-2); }
+
+.lt-mu-btn.is-danger {
+  border-color: color-mix(in srgb, var(--status-danger) 40%, transparent);
+  background: color-mix(in srgb, var(--status-danger) 10%, transparent);
+  color: var(--status-danger);
+}
+
+.lt-mu-btn.is-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.lt-mu-btn.is-ghost:hover:not(:disabled) { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+
+.lt-mu-btn.is-sm { min-height: 28px; padding: 0 9px; font-size: 11.5px; border-radius: 7px; }
+
+/* ── states ── */
+.lt-mu-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 34px 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 12px;
+  text-align: center;
+  background: color-mix(in srgb, var(--bg-2) 60%, transparent);
+}
+
+.lt-mu-empty strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+.lt-mu-empty p { margin: 0; max-width: 46ch; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.lt-mu-empty-icon { display: grid; place-items: center; color: var(--muted); }
+.lt-mu-empty-icon svg { width: 22px; height: 22px; }
+.lt-mu-empty-action { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.lt-mu-empty.is-error { border-color: color-mix(in srgb, var(--status-danger) 36%, var(--line)); }
+
+.lt-mu-loading { display: flex; flex-direction: column; gap: 10px; padding: 22px 0; }
+.lt-mu-skeleton {
+  display: block;
+  height: 14px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  animation: lt-mu-pulse 1.4s ease-in-out infinite;
+}
+.lt-mu-skeleton.is-short { width: 62%; }
+
+@keyframes lt-mu-pulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* ── table primitives used by legacy module tables ── */
+.lt-mu-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+.lt-mu-table thead th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.lt-mu-table tbody td { padding: 11px 14px; border-bottom: 1px solid var(--line); color: var(--ink); vertical-align: middle; }
+.lt-mu-table tbody tr:last-child td { border-bottom: 0; }
+.lt-mu-table tbody tr { transition: background-color .12s ease; }
+.lt-mu-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+
+/* ── responsive ── */
+@media (max-width: 720px) {
+  .lt-mu-page { gap: 16px; }
+  .lt-mu-header { align-items: flex-start; flex-direction: column; }
+  .lt-mu-header-actions { width: 100%; }
+  .lt-mu-tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .lt-mu-card-head { padding: 12px 14px; }
+  .lt-mu-card-body { padding: 14px; }
+  .lt-mu-toolbar { padding: 10px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-mu-tab, .lt-mu-btn, .lt-mu-skeleton { transition: none; animation: none; }
+}
+
+/*
+ * Legacy module bridge.
+ * Older module views were authored with fixed Tailwind slate/indigo utilities. Rather than
+ * rewriting every record view, this scoped layer maps those utilities onto theme tokens so
+ * both themes stay legible and only one accent colour is visible.
+ */
+.lt-module [class*='text-slate-100'],
+.lt-module [class*='text-slate-200'],
+.lt-module [class*='text-slate-300'] { color: var(--ink); }
+.lt-module [class*='text-slate-400'],
+.lt-module [class*='text-slate-500'] { color: var(--muted); }
+.lt-module [class*='text-slate-600'] { color: var(--muted-2); }
+.lt-module [class*='text-white'] { color: var(--accent-ink); }
+
+.lt-module [class*='bg-slate-950'],
+.lt-module [class*='bg-slate-900'] { background-color: var(--bg-2); }
+.lt-module [class*='bg-slate-800'] { background-color: color-mix(in srgb, var(--ink) 7%, var(--bg-2)); }
+.lt-module [class*='bg-slate-700'] { background-color: color-mix(in srgb, var(--ink) 11%, var(--bg-2)); }
+
+.lt-module [class*='border-slate-800'],
+.lt-module [class*='border-slate-700'] { border-color: var(--line); }
+.lt-module [class*='divide-slate-800'] > :not([hidden]) ~ :not([hidden]) { border-color: var(--line); }
+
+.lt-module [class*='bg-gradient'] { background-image: none; background-color: var(--bg-2); }
+
+.lt-module [class*='bg-blue-600'] { background-color: var(--accent); }
+.lt-module [class*='bg-blue-600']:hover { background-color: var(--accent-2); }
+.lt-module [class*='text-blue-400'],
+.lt-module [class*='text-blue-300'],
+.lt-module [class*='text-indigo-400'],
+.lt-module [class*='text-indigo-300'],
+.lt-module [class*='text-purple-300'],
+.lt-module [class*='text-violet-300'] { color: var(--accent); }
+.lt-module [class*='bg-indigo-'],
+.lt-module [class*='bg-purple-'],
+.lt-module [class*='bg-violet-'] { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.lt-module [class*='border-indigo-'],
+.lt-module [class*='border-purple-'],
+.lt-module [class*='border-violet-'] { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.lt-module [class*='ring-indigo-'] { --tw-ring-color: color-mix(in srgb, var(--accent) 36%, transparent); }
+
+.lt-module [class*='text-emerald-400'],
+.lt-module [class*='text-emerald-300'] { color: var(--status-positive); }
+.lt-module [class*='text-rose-400'],
+.lt-module [class*='text-rose-300'],
+.lt-module [class*='text-red-400'] { color: var(--status-danger); }
+.lt-module [class*='text-amber-400'],
+.lt-module [class*='text-amber-300'],
+.lt-module [class*='text-yellow-400'] { color: var(--status-warning); }
+
+.lt-module [class*='bg-emerald-'] { background-color: color-mix(in srgb, var(--status-positive) 12%, transparent); }
+.lt-module [class*='bg-rose-'], .lt-module [class*='bg-red-'] { background-color: color-mix(in srgb, var(--status-danger) 12%, transparent); }
+.lt-module [class*='bg-amber-'], .lt-module [class*='bg-yellow-'] { background-color: color-mix(in srgb, var(--status-warning) 12%, transparent); }
+
+.lt-module [class*='border-emerald-'] { border-color: color-mix(in srgb, var(--status-positive) 30%, transparent); }
+.lt-module [class*='border-rose-'], .lt-module [class*='border-red-'] { border-color: color-mix(in srgb, var(--status-danger) 30%, transparent); }
+.lt-module [class*='border-amber-'], .lt-module [class*='border-yellow-'] { border-color: color-mix(in srgb, var(--status-warning) 30%, transparent); }
+
+.lt-module [class*='shadow-'] { box-shadow: 0 1px 2px rgba(0, 0, 0, .04); }
+
+.lt-module input,
+.lt-module select,
+.lt-module textarea { background-color: var(--bg-2); color: var(--ink); border-color: var(--line); }
+.lt-module input::placeholder,
+.lt-module textarea::placeholder { color: var(--muted-2); }

@@ -1,4 +1,4 @@
-import { bigint, boolean, char, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import { bigint, boolean, char, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core'
 
 const timestamps = {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -130,6 +130,27 @@ export const aiActions = pgTable('ai_actions', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
 
+export const activities = pgTable('activities', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  actorId: uuid('actor_id'),
+  entityType: text('entity_type').notNull(),
+  entityId: uuid('entity_id'),
+  action: text('action').notNull(),
+  metadata: jsonb('metadata').notNull().default({}),
+  ...timestamps,
+})
+
+export const notifications = pgTable('notifications', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  userId: uuid('user_id').notNull(),
+  title: text('title').notNull(),
+  body: text('body').notNull().default(''),
+  readAt: timestamp('read_at', { withTimezone: true }),
+  ...timestamps,
+})
+
 export const auditLogs = pgTable('audit_logs', {
   id: uuid('id').defaultRandom().primaryKey(),
   organizationId: uuid('organization_id').notNull(),
@@ -156,7 +177,113 @@ export const contactSubmissions = pgTable('contact_submissions', {
   ...timestamps,
 })
 
+export const automations = pgTable('automations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  name: text('name').notNull(),
+  description: text('description').notNull().default(''),
+  category: text('category').notNull().default('general'),
+  status: text('status').notNull().default('draft'),
+  currentVersionId: uuid('current_version_id'),
+  createdBy: uuid('created_by'),
+  updatedBy: uuid('updated_by'),
+  lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+  ...timestamps,
+})
+
+export const automationVersions = pgTable('automation_versions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  automationId: uuid('automation_id').notNull(),
+  versionNumber: integer('version_number').notNull(),
+  status: text('status').notNull().default('draft'),
+  definition: jsonb('definition').notNull().default({}),
+  createdBy: uuid('created_by'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  publishedAt: timestamp('published_at', { withTimezone: true }),
+})
+
+export const automationTriggers = pgTable('automation_triggers', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  automationId: uuid('automation_id').notNull(),
+  versionId: uuid('version_id'),
+  type: text('type').notNull(),
+  config: jsonb('config').notNull().default({}),
+  enabled: boolean('enabled').notNull().default(false),
+  lastTriggeredAt: timestamp('last_triggered_at', { withTimezone: true }),
+  nextRunAt: timestamp('next_run_at', { withTimezone: true }),
+  ...timestamps,
+})
+
+export const automationExecutions = pgTable('automation_executions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  automationId: uuid('automation_id').notNull(),
+  versionId: uuid('version_id'),
+  triggerId: uuid('trigger_id'),
+  triggerSource: text('trigger_source').notNull().default('manual'),
+  triggerEventKey: text('trigger_event_key'),
+  status: text('status').notNull().default('pending'),
+  mode: text('mode').notNull().default('live'),
+  attempt: integer('attempt').notNull().default(1),
+  maxAttempts: integer('max_attempts').notNull().default(3),
+  input: jsonb('input').notNull().default({}),
+  output: jsonb('output'),
+  errorCode: text('error_code'),
+  errorMessage: text('error_message'),
+  retryOf: uuid('retry_of'),
+  createdBy: uuid('created_by'),
+  scheduledAt: timestamp('scheduled_at', { withTimezone: true }).notNull().defaultNow(),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  durationMs: integer('duration_ms'),
+  ...timestamps,
+})
+
+export const automationExecutionSteps = pgTable('automation_execution_steps', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  executionId: uuid('execution_id').notNull(),
+  automationId: uuid('automation_id').notNull(),
+  stepId: text('step_id').notNull(),
+  stepIndex: integer('step_index').notNull().default(0),
+  stepType: text('step_type').notNull(),
+  stepName: text('step_name').notNull(),
+  actionKey: text('action_key'),
+  status: text('status').notNull().default('pending'),
+  attempt: integer('attempt').notNull().default(1),
+  input: jsonb('input'),
+  output: jsonb('output'),
+  errorCode: text('error_code'),
+  errorMessage: text('error_message'),
+  startedAt: timestamp('started_at', { withTimezone: true }),
+  completedAt: timestamp('completed_at', { withTimezone: true }),
+  durationMs: integer('duration_ms'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+})
+
+export const automationIntegrations = pgTable('automation_integrations', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  organizationId: uuid('organization_id').notNull(),
+  provider: text('provider').notNull(),
+  displayName: text('display_name').notNull(),
+  category: text('category').notNull().default('native'),
+  status: text('status').notNull().default('available'),
+  config: jsonb('config').notNull().default({}),
+  credentialRef: text('credential_ref'),
+  lastConnectedAt: timestamp('last_connected_at', { withTimezone: true }),
+  createdBy: uuid('created_by'),
+  ...timestamps,
+})
+
 export type ContactSubmissionRow = typeof contactSubmissions.$inferSelect
+export type AutomationRow = typeof automations.$inferSelect
+export type AutomationVersionRow = typeof automationVersions.$inferSelect
+export type AutomationTriggerRow = typeof automationTriggers.$inferSelect
+export type AutomationExecutionRow = typeof automationExecutions.$inferSelect
+export type AutomationExecutionStepRow = typeof automationExecutionSteps.$inferSelect
+export type AutomationIntegrationRow = typeof automationIntegrations.$inferSelect
 export type CustomerRow = typeof customers.$inferSelect
 export type NewCustomerRow = typeof customers.$inferInsert
 export type DealRow = typeof deals.$inferSelect

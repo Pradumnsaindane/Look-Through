@@ -10,6 +10,7 @@ import {
   Upload
 } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader, ModuleTabs } from '../ui/module';
 import { SalesPipelineKanban } from './SalesPipelineKanban';
 import { CustomerDetailDrawer } from './CustomerDetailDrawer';
 import { CustomerImportModal } from './CustomerImportModal';
@@ -34,74 +35,39 @@ export const CustomersView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
-      {/* Header & Sub-navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-            Customer & Pipeline Intelligence
-          </h1>
-          <p className="text-xs text-slate-400">
-            Unified operational CRM connecting customer relationship health, open opportunities, and billing.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {/* Subtabs */}
-          <div className="flex bg-slate-900 border border-slate-800 rounded-xl p-1">
+      <ModuleHeader
+        eyebrow="Business"
+        title="Customers"
+        description="Profiles, relationship health, open opportunities and billing in one place."
+        actions={
+          <>
+            <ModuleTabs
+              label="Customer views"
+              value={customerSubTab as 'customers' | 'deals' | 'activity'}
+              onChange={setCustomerSubTab}
+              items={[
+                { id: 'customers', label: 'Accounts', count: customers.length, icon: <Users /> },
+                { id: 'deals', label: 'Pipeline', icon: <Kanban /> },
+                { id: 'activity', label: 'Activity', icon: <Activity /> },
+              ]}
+            />
             <button
-              onClick={() => setCustomerSubTab('customers')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                customerSubTab === 'customers'
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              onClick={() => setIsImportOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 shadow-sm transition-all shrink-0"
             >
-              <Users className="w-3.5 h-3.5" />
-              <span>Accounts ({customers.length})</span>
+              <Upload className="w-3.5 h-3.5 text-blue-400" />
+              <span>Import CSV</span>
             </button>
-
             <button
-              onClick={() => setCustomerSubTab('deals')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                customerSubTab === 'deals'
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+              onClick={() => setIsCreateModalOpen(true)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
             >
-              <Kanban className="w-3.5 h-3.5" />
-              <span>Pipeline & Deals</span>
+              <Plus className="w-4 h-4" />
+              <span>Add customer</span>
             </button>
-
-            <button
-              onClick={() => setCustomerSubTab('activity')}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                customerSubTab === 'activity'
-                  ? 'bg-blue-600 text-white shadow'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <Activity className="w-3.5 h-3.5" />
-              <span>Activity Stream</span>
-            </button>
-          </div>
-
-          <button
-            onClick={() => setIsImportOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 shadow-sm transition-all shrink-0"
-          >
-            <Upload className="w-3.5 h-3.5 text-blue-400" />
-            <span>Import CSV</span>
-          </button>
-
-          <button
-            onClick={() => setIsCreateModalOpen(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md transition-all shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Account</span>
-          </button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Subtab: Customers Table View */}
       {customerSubTab === 'customers' && (
@@ -250,37 +216,6 @@ export const CustomersView: React.FC = () => {
                       </tr>
                     );
                   })}
-                  {filteredCustomers.length === 0 && (
-                    <tr>
-                      <td colSpan={6} className="py-12 px-4 text-center">
-                        <div className="max-w-sm mx-auto space-y-2">
-                          <Users className="w-8 h-8 text-slate-600 mx-auto" />
-                          <p className="text-sm font-semibold text-slate-300">No customer records found</p>
-                          <p className="text-xs text-slate-500">
-                            {searchQuery || statusFilter !== 'All'
-                              ? 'Try adjusting your search query or filter criteria.'
-                              : 'Add your first customer account or import contacts from a CSV file to get started.'}
-                          </p>
-                          {!searchQuery && statusFilter === 'All' && (
-                            <div className="flex justify-center gap-2 pt-2">
-                              <button
-                                onClick={() => setIsCreateModalOpen(true)}
-                                className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold"
-                              >
-                                Add First Customer
-                              </button>
-                              <button
-                                onClick={() => setIsImportOpen(true)}
-                                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700"
-                              >
-                                Import CSV
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )}
                 </tbody>
               </table>
             </div>

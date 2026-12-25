@@ -1,11 +1,12 @@
 import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Menu, Moon, Plus, Search, Sparkles, Sun, X, LogOut } from 'lucide-react';
+import { BarChart3, Bell, CalendarDays, CheckSquare, Globe, IndianRupee, LayoutDashboard, Plug2, Settings, Sparkles, Users, Workflow, X } from 'lucide-react';
 import './immersive.css';
-import { authClient } from '../../auth/neonAuthClient';
+import '../ui/module-ui.css';
+import { signOutToLanding } from '../../auth/neonAuthClient';
 import { useBusiness } from '../../context/BusinessContext';
+import { AppShell, type AppShellNavGroup } from '../layout/AppShell';
 import { useDashboardData } from '../../dashboard/dashboardApi';
 import type { NavigationTab } from '../../types';
-import { LookThroughMark } from '../brand/LookThroughMark';
 import { AuthScreen } from '../auth/AuthScreen';
 import { RequireAuthentication } from '../auth/RequireAuthentication';
 import { PlanetBackground } from './PlanetBackground';
@@ -27,6 +28,8 @@ const WorkView = lazy(() => import('../work/WorkView').then(m => ({ default: m.W
 const AnalyticsView = lazy(() => import('../analytics/AnalyticsView').then(m => ({ default: m.AnalyticsView })));
 const AIIntelligenceView = lazy(() => import('../ai/AIIntelligenceView').then(m => ({ default: m.AIIntelligenceView })));
 const AlertsView = lazy(() => import('../alerts/AlertsView').then(m => ({ default: m.AlertsView })));
+const WebResearchView = lazy(() => import('../webResearch/WebResearchView').then(m => ({ default: m.WebResearchView })));
+const AutomationsView = lazy(() => import('../automations/AutomationsView').then(m => ({ default: m.AutomationsView })));
 const IntegrationsView = lazy(() => import('../integrations/IntegrationsView').then(m => ({ default: m.IntegrationsView })));
 const SettingsView = lazy(() => import('../settings/SettingsView').then(m => ({ default: m.SettingsView })));
 const TodayView = lazy(() => import('../today/TodayView').then(m => ({ default: m.TodayView })));
@@ -38,11 +41,35 @@ const SECTIONS = [
 const SECTION_IDS = ['hero', ...SECTIONS.map(s => s.id)];
 const MODULE_TITLE: Record<NavigationTab, string> = {
   overview: 'Workspace', today: 'Today', customers: 'Customers', finance: 'Finance', work: 'Work',
-  analytics: 'Analytics', ai: 'AI intelligence', alerts: 'Alerts', integrations: 'Integrations', settings: 'Settings',
+  analytics: 'Analytics', ai: 'AI intelligence', automations: 'Automations', alerts: 'Alerts', integrations: 'Integrations', 'web-research': 'Web Research', settings: 'Settings',
 };
-const MODULE_TABS = new Set<NavigationTab>(['today', 'customers', 'finance', 'work', 'analytics', 'ai', 'alerts', 'integrations', 'settings']);
+const MODULE_TABS = new Set<NavigationTab>(['today', 'customers', 'finance', 'work', 'analytics', 'ai', 'automations', 'alerts', 'integrations', 'web-research', 'settings']);
 const tabFromHash = (): NavigationTab => { const h = window.location.hash.replace(/^#\/?/, '') as NavigationTab; return MODULE_TABS.has(h) ? h : 'overview'; };
 const THEME_KEY = 'look-through.theme';
+
+/** Navigation groups reflect modules that actually exist; sub-modules stay inside their parent view. */
+const NAV_GROUPS: AppShellNavGroup[] = [
+  { label: 'Workspace', items: [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'today', label: 'Today', icon: CalendarDays },
+  ] },
+  { label: 'Business', items: [
+    { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'finance', label: 'Finance', icon: IndianRupee },
+    { id: 'work', label: 'Tasks', icon: CheckSquare },
+    { id: 'automations', label: 'Automations', icon: Workflow },
+  ] },
+  { label: 'Intelligence', items: [
+    { id: 'analytics', label: 'Analytics', icon: BarChart3 },
+    { id: 'ai', label: 'AI intelligence', icon: Sparkles },
+    { id: 'web-research', label: 'Web research', icon: Globe },
+  ] },
+  { label: 'System', items: [
+    { id: 'alerts', label: 'Notifications', icon: Bell },
+    { id: 'integrations', label: 'Integrations', icon: Plug2 },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ] },
+];
 
 function renderModule(tab: NavigationTab): React.ReactNode {
   const guarded = (node: React.ReactNode, capability: 'personal' | 'organization' | 'permission' = 'organization') => <RequireAuthentication capability={capability}>{node}</RequireAuthentication>;
@@ -53,7 +80,9 @@ function renderModule(tab: NavigationTab): React.ReactNode {
     case 'work': return guarded(<WorkView />);
     case 'analytics': return guarded(<AnalyticsView />);
     case 'ai': return guarded(<AIIntelligenceView />, 'permission');
+    case 'automations': return guarded(<AutomationsView />, 'permission');
     case 'alerts': return guarded(<AlertsView />);
+    case 'web-research': return guarded(<WebResearchView />, 'permission');
     case 'integrations': return guarded(<IntegrationsView />, 'permission');
     case 'settings': return guarded(<SettingsView />, 'personal');
     default: return null;
@@ -66,13 +95,12 @@ function renderModule(tab: NavigationTab): React.ReactNode {
  * layer over it, keep browser history through `#<tab>`, and keep their existing auth guards.
  */
 export const ImmersiveDashboard: React.FC = () => {
-  const { activeTab, setActiveTab, setIsCommandMenuOpen, setIsCreateModalOpen } = useBusiness();
+  const { activeTab, setActiveTab, setIsCommandMenuOpen, setIsCreateModalOpen, setIsNotificationsOpen, alerts } = useBusiness();
   const { state: sessionState, user } = useSessionUser();
   const dash = useDashboardData();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const savedScroll = useRef(0);
   const [dark, setDark] = useState(() => { try { return window.localStorage.getItem(THEME_KEY) !== 'light'; } catch { return true; } });
-  const [drawer, setDrawer] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
   const inModule = activeTab !== 'overview';
 
@@ -98,7 +126,7 @@ export const ImmersiveDashboard: React.FC = () => {
   const openModule = useCallback((tab: NavigationTab) => {
     if (tab === 'overview') { setActiveTab('overview'); return; }
     if (activeTab === 'overview') savedScroll.current = window.scrollY;
-    setDrawer(false); setActiveTab(tab);
+    setActiveTab(tab);
   }, [activeTab, setActiveTab]);
 
   useLayoutEffect(() => {
@@ -107,16 +135,15 @@ export const ImmersiveDashboard: React.FC = () => {
   }, [inModule, activeTab]);
 
   const goSection = useCallback((id: string) => {
-    setDrawer(false);
     if (activeTab !== 'overview') { setActiveTab('overview'); window.setTimeout(() => scrollToSection(id), 80); } else scrollToSection(id);
   }, [activeTab, setActiveTab]);
 
   useEffect(() => {
-    if (!drawer && !authOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrawer(false); setAuthOpen(false); } };
+    if (!authOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAuthOpen(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [drawer, authOpen]);
+  }, [authOpen]);
   useEffect(() => { if (sessionState === 'authenticated') setAuthOpen(false); }, [sessionState]);
 
   useScrollProgressVar(rootRef, !inModule);
@@ -129,73 +156,55 @@ export const ImmersiveDashboard: React.FC = () => {
   }), [sessionState, user, dash.data, dash.error, dash.isLoading, dash.mutate, openModule, goSection]);
 
   const toggleTheme = () => setDark(v => !v);
-  const themeBtn = <button className="lt-icon-btn" onClick={toggleTheme} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}>{dark ? <Sun /> : <Moon />}</button>;
+  const unreadAlerts = alerts.filter(alert => !alert.isRead).length;
 
   return (
     <div ref={rootRef} className="lt-immersive" data-theme={dark ? 'dark' : 'light'}>
-      <a href="#lt-main" className="lt-skip">Skip to content</a>
       <PlanetBackground paused={inModule || authOpen} light={!dark} />
-
-      <nav className="lt-nav" aria-label="Workspace">
-        <button className="lt-brand" onClick={() => inModule ? openModule('overview') : window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Look Through — back to top"><LookThroughMark />LOOK THROUGH</button>
-        {inModule
-          ? <button className="lt-btn lt-btn-ghost lt-btn-sm" style={{ marginLeft: 10 }} onClick={() => openModule('overview')}><ArrowLeft />Workspace</button>
-          : <ul className="lt-nav-links">{SECTIONS.map(s => <li key={s.id}><button onClick={() => goSection(s.id)} aria-current={active === s.id ? 'true' : undefined}>{s.label}</button></li>)}</ul>}
-        <div className="lt-nav-actions">
-          <button className="lt-search" onClick={() => setIsCommandMenuOpen(true)} aria-label="Search and command palette"><Search /><span>Search</span><kbd>⌘K</kbd></button>
-          <button className="lt-icon-btn lt-hide-sm" onClick={() => openModule('ai')} aria-label="Open AI assistant"><Sparkles /></button>
-          <button className="lt-icon-btn lt-hide-sm" onClick={() => setIsCreateModalOpen(true)} aria-label="Quick create"><Plus /></button>
-          <span className="lt-hide-sm" style={{ display: 'contents' }}>{themeBtn}</span>
-          {sessionState === 'authenticated'
-            ? <button className="lt-icon-btn lt-hide-sm" onClick={() => authClient?.signOut()} aria-label="Sign out"><LogOut /></button>
-            : sessionState === 'guest' && <button className="lt-btn lt-btn-primary lt-btn-sm lt-hide-sm" onClick={() => setAuthOpen(true)}>Sign in</button>}
-          <button className="lt-icon-btn lt-menu-btn" onClick={() => setDrawer(true)} aria-label="Open navigation" aria-expanded={drawer}><Menu /></button>
-        </div>
-      </nav>
-
-      {drawer && (
-        <div className="lt-drawer" onClick={() => setDrawer(false)}>
-          <div className="lt-drawer-panel lt-glass lt-glass-strong" role="dialog" aria-modal="true" aria-label="Navigation" onClick={e => e.stopPropagation()}>
-            <button className="lt-icon-btn" style={{ alignSelf: 'flex-end' }} onClick={() => setDrawer(false)} aria-label="Close navigation"><X /></button>
-            {SECTIONS.map(s => <button key={s.id} className="lt-drawer-link" onClick={() => goSection(s.id)} aria-current={!inModule && active === s.id ? 'true' : undefined}>{s.label}</button>)}
-            <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '8px 0' }} />
-            <button className="lt-drawer-link" onClick={() => { setDrawer(false); openModule('ai'); }}><Sparkles />AI assistant</button>
-            <button className="lt-drawer-link" onClick={() => { setDrawer(false); setIsCreateModalOpen(true); }}><Plus />Quick create</button>
-            <button className="lt-drawer-link" onClick={toggleTheme}>{dark ? <Sun /> : <Moon />}{dark ? 'Light theme' : 'Dark theme'}</button>
-            {sessionState === 'authenticated'
-              ? <button className="lt-drawer-link" onClick={() => authClient?.signOut()}><LogOut />Sign out</button>
-              : sessionState === 'guest' && <button className="lt-drawer-link" onClick={() => { setDrawer(false); setAuthOpen(true); }}>Sign in</button>}
-            <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '8px 0' }} />
-            {(['customers', 'finance', 'work', 'analytics', 'settings'] as NavigationTab[]).map(t => <button key={t} className="lt-drawer-link" onClick={() => openModule(t)}>{MODULE_TITLE[t]}</button>)}
-          </div>
-        </div>
-      )}
+      <AppShell
+        navGroups={NAV_GROUPS}
+        activeId={activeTab}
+        activeLabel={MODULE_TITLE[activeTab]}
+        onNavigate={(id) => openModule(id as NavigationTab)}
+        sectionLinks={inModule ? undefined : SECTIONS.map(section => ({ id: section.id, label: section.label }))}
+        activeSection={active}
+        onSection={goSection}
+        onOpenSearch={() => setIsCommandMenuOpen(true)}
+        onCreate={() => setIsCreateModalOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        unreadCount={unreadAlerts}
+        theme={dark ? 'dark' : 'light'}
+        onToggleTheme={toggleTheme}
+        sessionState={sessionState}
+        user={user}
+        onSignIn={() => setAuthOpen(true)}
+        onSignOut={() => void signOutToLanding()}
+      >
+        {inModule ? (
+          <main className="lt-module-wrap">
+            <div className="lt-module">
+              <Suspense fallback={<StateBox kind="loading" />}>{renderModule(activeTab)}</Suspense>
+            </div>
+          </main>
+        ) : (
+          <main className="lt-page">
+            <HeroSection ctx={ctx} />
+            <TodaySection ctx={ctx} />
+            <OperationsSection ctx={ctx} />
+            <WorkspaceSection ctx={ctx} />
+            <AISection ctx={ctx} />
+            <InsightsSection ctx={ctx} />
+            <ConnectedSection ctx={ctx} dark={dark} onTheme={toggleTheme} />
+            <FooterSection ctx={ctx} />
+          </main>
+        )}
+      </AppShell>
 
       {authOpen && (
         <div className="lt-auth-overlay" role="dialog" aria-modal="true" aria-label="Sign in">
           <button className="lt-icon-btn lt-auth-close" onClick={() => setAuthOpen(false)} aria-label="Close sign in"><X /></button>
           <AuthScreen />
         </div>
-      )}
-
-      {inModule ? (
-        <main id="lt-main" className="lt-module-wrap">
-          <div className="lt-module-bar"><h1>{MODULE_TITLE[activeTab]}</h1></div>
-          <div className="lt-module">
-            <Suspense fallback={<StateBox kind="loading" />}>{renderModule(activeTab)}</Suspense>
-          </div>
-        </main>
-      ) : (
-        <main id="lt-main" className="lt-page">
-          <HeroSection ctx={ctx} />
-          <TodaySection ctx={ctx} />
-          <OperationsSection ctx={ctx} />
-          <WorkspaceSection ctx={ctx} />
-          <AISection ctx={ctx} />
-          <InsightsSection ctx={ctx} />
-          <ConnectedSection ctx={ctx} dark={dark} onTheme={toggleTheme} />
-          <FooterSection ctx={ctx} />
-        </main>
       )}
     </div>
   );

@@ -7,17 +7,17 @@ const steps = [
   {
     n: '01',
     title: 'Everything lands in one place',
-    body: 'Meetings, tasks, projects, learning activity, and operational records arrive in the same workspace instead of scattered across tools.',
+    body: 'Customer records, tasks, dashboard metrics, and finance entries arrive in the same workspace instead of scattered across tools.',
   },
   {
     n: '02',
     title: 'Context connects automatically',
-    body: 'A task points to the project it moves forward, the meeting it came from, and the decision it depends on — so nobody rebuilds the story by hand.',
+    body: 'A customer profile shows the invoices, deals, and activity the database actually holds — so nobody rebuilds the story by hand.',
   },
   {
     n: '03',
     title: 'The next action is visible',
-    body: 'Signals are ranked by what needs attention, and the assistant prepares a recommendation you can review, edit, or approve.',
+    body: 'Tasks are ordered by due date, and the assistant answers from records you can access — preparing a draft you review before anything changes.',
   },
 ];
 
@@ -38,6 +38,9 @@ export const StorySection: React.FC = () => {
       <ContainerScroll>
         <StoryTabletMockup />
       </ContainerScroll>
+      <p className="lp-note" style={{ display: 'block', textAlign: 'center', marginTop: 14 }}>
+        Illustrative product view — the numbers shown are placeholders, not live workspace data.
+      </p>
 
       <p className="story-center-copy">One context. Fewer blind spots. Better next actions.</p>
 

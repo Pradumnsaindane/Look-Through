@@ -154,7 +154,7 @@ export const ContactSection: React.FC = () => {
               >
                 <option value="">Select a topic</option>
                 <option value="sales">Evaluating Look Through for a team</option>
-                <option value="learning">Learning and enablement programs</option>
+                <option value="learning">Team enablement and onboarding</option>
                 <option value="support">Existing workspace support</option>
                 <option value="partnership">Partnership or integration</option>
               </select>

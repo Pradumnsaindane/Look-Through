@@ -1,19 +1,21 @@
 import React from 'react';
 import { ArrowRight, BarChart3, Handshake, IndianRupee, Users } from 'lucide-react';
+import { useBusiness } from '../../../context/BusinessContext';
 import { formatMoney, Reveal, SectionHead, StateBox } from '../ui';
 import type { SectionCtx } from '../types';
 import type { NavigationTab } from '../../../types';
 
 export const OperationsSection: React.FC<{ ctx: SectionCtx }> = ({ ctx }) => {
+  const { setCustomerSubTab } = useBusiness();
   const { data, sessionState } = ctx;
   const authed = sessionState === 'authenticated';
   const meta = (live: string | null) => authed ? (ctx.isLoading ? 'Loading…' : ctx.error ? 'Data unavailable' : live ?? 'No data yet') : 'Requires sign in';
   const deals = data?.pipeline.reduce((s, p) => s + p.count, 0);
-  const cards: Array<{ tab: NavigationTab; icon: React.ReactNode; title: string; body: string; meta: string }> = [
+  const cards: Array<{ tab: NavigationTab; icon: React.ReactNode; title: string; body: string; meta: string; onOpen?: () => void }> = [
     { tab: 'customers', icon: <Users />, title: 'Customers', body: 'Profiles, search and filtering, customer creation and detail views.', meta: meta(data ? `${data.counts.customers} customer${data.counts.customers === 1 ? '' : 's'}` : null) },
-    { tab: 'customers', icon: <Handshake />, title: 'Deals', body: 'Pipeline stages and opportunity management, from first touch to close.', meta: meta(data ? `${deals} open deal${deals === 1 ? '' : 's'} across ${data.pipeline.length} stage${data.pipeline.length === 1 ? '' : 's'}` : null) },
-    { tab: 'finance', icon: <IndianRupee />, title: 'Finance', body: 'Invoices, receivables and financial summaries derived from persisted records.', meta: meta(data ? `${formatMoney(data.financial.revenue_minor)} revenue this month` : null) },
-    { tab: 'analytics', icon: <BarChart3 />, title: 'Analytics', body: 'Business metrics from your real records, with honest empty states.', meta: meta(data ? 'Open for live metrics' : null) },
+    { tab: 'customers', icon: <Handshake />, title: 'Deals', body: 'Pipeline counts from persisted deals. Stage changes stay in this browser.', meta: meta(data ? `${deals} open deal${deals === 1 ? '' : 's'} across ${data.pipeline.length} stage${data.pipeline.length === 1 ? '' : 's'}` : null), onOpen: () => { setCustomerSubTab('deals'); ctx.openModule('customers'); } },
+    { tab: 'finance', icon: <IndianRupee />, title: 'Finance', body: 'Monthly revenue from persisted invoices; invoice and expense entry stays in this browser.', meta: meta(data ? `${formatMoney(data.financial.revenue_minor)} revenue this month` : null) },
+    { tab: 'analytics', icon: <BarChart3 />, title: 'Analytics', body: 'Aggregates from persisted records, with honest empty and unavailable states.', meta: meta(data ? 'Open for live metrics' : null) },
   ];
   const maxCount = Math.max(1, ...(data?.pipeline.map(p => p.count) ?? [1]));
   const stats: Array<[string, string]> = data ? [
@@ -25,14 +27,14 @@ export const OperationsSection: React.FC<{ ctx: SectionCtx }> = ({ ctx }) => {
 
   return (
     <section id="operations" className="lt-section" aria-labelledby="lt-ops-h">
-      <SectionHead eyebrow="Business operations" title="The modules that run the business" body="Customers, deals, finance and analytics — one surface, one source of truth." />
+      <SectionHead eyebrow="Business operations" title="The modules that run the business" body="Customers, deals, finance and analytics — one surface, with each record's source clearly labelled." />
       <div className="lt-grid lt-grid-4" style={{ marginBottom: 'clamp(48px,7vw,88px)' }}>
         {cards.map((c, i) => (
           <Reveal key={c.title} delay={i * 90} className="lt-glass lt-glass-hover lt-card">
             <span className="lt-card-icon" aria-hidden="true">{c.icon}</span>
             <h3>{c.title}</h3><p>{c.body}</p>
             <div className="lt-meta"><span className={`lt-pill ${authed && data ? 'lt-pill-live' : ''}`}>{c.meta}</span></div>
-            <button className="lt-btn lt-btn-outline lt-btn-sm" style={{ marginTop: 16 }} onClick={() => ctx.openModule(c.tab)}>Open {c.title}<ArrowRight /></button>
+            <button className="lt-btn lt-btn-outline lt-btn-sm" style={{ marginTop: 16 }} onClick={() => c.onOpen ? c.onOpen() : ctx.openModule(c.tab)}>Open {c.title}<ArrowRight /></button>
           </Reveal>
         ))}
       </div>
@@ -40,8 +42,8 @@ export const OperationsSection: React.FC<{ ctx: SectionCtx }> = ({ ctx }) => {
       <div className="lt-split">
         <div>
           <Reveal><span className="lt-eyebrow">Built for momentum</span></Reveal>
-          <Reveal delay={90}><h2 id="lt-ops-h" className="lt-h2">See the whole funnel move in real time</h2></Reveal>
-          <Reveal delay={180}><p style={{ marginTop: 18, color: 'var(--muted)', fontSize: 18, lineHeight: 1.65 }}>Every stage and every rupee, rendered from your own records — never placeholder figures.</p></Reveal>
+          <Reveal delay={90}><h2 id="lt-ops-h" className="lt-h2">See the whole funnel in one view</h2></Reveal>
+          <Reveal delay={180}><p style={{ marginTop: 18, color: 'var(--muted)', fontSize: 18, lineHeight: 1.65 }}>Pipeline stages come from persisted deals, so the chart reflects your records — never placeholder figures.</p></Reveal>
           <Reveal delay={270}><div className="lt-actions" style={{ justifyContent: 'inherit' }}><button className="lt-btn lt-btn-primary" onClick={() => ctx.openModule('customers')}>Explore the pipeline <ArrowRight /></button></div></Reveal>
         </div>
         <Reveal delay={160} className="lt-glass lt-glass-strong" >

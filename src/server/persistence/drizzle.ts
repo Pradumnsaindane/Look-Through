@@ -72,5 +72,5 @@ export const db = new Proxy({} as ReturnType<typeof drizzle>, {
 export async function withTransaction<T>(
   operation: Parameters<ReturnType<typeof drizzle>['transaction']>[0]
 ): Promise<T> {
-  return (await getDb().transaction(operation)) as T
+  return (await db.transaction(operation)) as T
 }

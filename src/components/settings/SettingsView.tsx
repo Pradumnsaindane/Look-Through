@@ -1,20 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Building2, 
-  ShieldCheck, 
-  Bot, 
-  Bell, 
-  CreditCard, 
-  Users, 
-  Key, 
-  Check, 
-  Lock, 
-  SlidersHorizontal,
-  FileCheck,
-  Plus,
-  Trash2
-} from 'lucide-react';
+import { Building2, ShieldCheck, Bot, CreditCard, Plus, Trash2 } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
+import { ModuleHeader, ModuleTabs } from '../ui/module';
 import { authClient } from '../../auth/neonAuthClient';
 
 interface WorkspaceSettings {
@@ -58,7 +45,7 @@ export const SettingsView: React.FC = () => {
 
   const [companyName, setCompanyName] = useState('My Business OS');
   const [taxId, setTaxId] = useState('');
-  const [aiAutonomyLevel, setAiAutonomyLevel] = useState('Level 4 (Ask Approval Before Execution)');
+  const [aiAutonomyLevel, setAiAutonomyLevel] = useState('Approve (drafts require human review)');
   const [anomalySensitivity, setAnomalySensitivity] = useState('High (Flag expenses >25% variance from 30d baseline)');
 
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
@@ -198,63 +185,28 @@ export const SettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-100 tracking-tight">
-          Workspace preferences
-        </h1>
-        <p className="text-xs text-slate-400">
-          These values and the team list are stored in this browser. They do not change shared organization data, access, billing, or AI execution policies.
-        </p>
-      </div>
+      <ModuleHeader
+        eyebrow="System"
+        title="Settings"
+        description="Preferences stored in this browser. These values do not change shared organization data, access, billing or AI execution policies."
+      />
       {storageMessage && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200" role="alert">
           {storageMessage}
         </p>
       )}
 
-      {/* Settings Navigation Tabs */}
-      <div className="flex border-b border-slate-800 bg-slate-900/60 rounded-xl p-1 gap-1 overflow-x-auto">
-        <button
-          onClick={() => setActiveTab('org')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'org' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Building2 className="w-3.5 h-3.5" />
-          <span>Organization</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ai')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'ai' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Bot className="w-3.5 h-3.5" />
-          <span>AI Governance & Rules</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('security')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'security' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <ShieldCheck className="w-3.5 h-3.5" />
-          <span>Security & RBAC</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('billing')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer ${
-            activeTab === 'billing' ? 'bg-blue-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <CreditCard className="w-3.5 h-3.5" />
-          <span>Plan & Billing</span>
-        </button>
-      </div>
+      <ModuleTabs
+        label="Settings sections"
+        value={activeTab}
+        onChange={setActiveTab}
+        items={[
+          { id: 'org', label: 'Organization', icon: <Building2 /> },
+          { id: 'ai', label: 'AI preferences', icon: <Bot /> },
+          { id: 'security', label: 'Security & RBAC', icon: <ShieldCheck /> },
+          { id: 'billing', label: 'Plan & billing', icon: <CreditCard /> },
+        ]}
+      />
 
       {/* Tab: Organization Profile */}
       {activeTab === 'org' && (
@@ -335,16 +287,19 @@ export const SettingsView: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Default Execution Permission Level</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">Default AI action level (preference)</label>
               <select
                 value={aiAutonomyLevel}
                 onChange={e => setAiAutonomyLevel(e.target.value)}
                 className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-100 focus:outline-none focus:border-blue-500"
               >
-                <option value="Level 4 (Ask Approval Before Execution)">Level 4: Ask Approval Before Execution (Recommended)</option>
-                <option value="Level 3 (Prepare Artifacts Only)">Level 3: Prepare Draft Artifacts Only</option>
-                <option value="Level 6 (Bounded Autonomous Execution)">Level 6: Autonomous for invoices &lt; ₹20,000</option>
+                <option value="Read (answers from records)">Read: answers from authorized records</option>
+                <option value="Suggest (recommendations only)">Suggest: recommendations only</option>
+                <option value="Prepare (drafts for review)">Prepare: drafts for review</option>
+                <option value="Approve (drafts require human review)">Approve: drafts require human review (default)</option>
+                <option value="Execute (not enabled)">Execute: not enabled</option>
               </select>
+              <p className="mt-1.5 text-[11px] text-slate-400">Saved in this browser only. No execution workflow is configured.</p>
             </div>
 
             <div>

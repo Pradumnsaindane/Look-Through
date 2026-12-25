@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Eye, EyeOff, LoaderCircle, Moon, Sun } from 'lucide-react';
+import { formatAuthErrorMessage } from '../../auth/authErrors';
 import { authClient } from '../../auth/neonAuthClient';
 import { LookThroughMark } from '../brand/LookThroughMark';
 
@@ -11,8 +12,8 @@ const modeCopy = {
   reset: { eyebrow: 'Account recovery', title: 'Reset your password', description: "Enter your email and we'll send you a secure password reset link.", action: 'Send reset link', loading: 'Sending reset link…' },
 } as const;
 
-export const AuthScreen: React.FC = () => {
-  const [mode, setMode] = useState<Mode>('login');
+export const AuthScreen: React.FC<{ initialMode?: Mode }> = ({ initialMode = 'login' }) => {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -33,6 +34,28 @@ export const AuthScreen: React.FC = () => {
   const changeMode = (nextMode: Mode) => {
     setMode(nextMode);
     setMessage('');
+    if (typeof window !== 'undefined' && (window.location.pathname === '/login' || window.location.pathname === '/signup')) {
+      if (nextMode === 'login' || nextMode === 'signup') {
+        window.history.replaceState({}, '', `/${nextMode}`);
+      }
+    }
+  };
+
+  const bootstrapWorkspace = async () => {
+    const response = await fetch('/api/auth/bootstrap', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    if (response.ok) return { ok: true as const };
+    const payload = await response.json().catch(() => null) as { error?: { code?: string; message?: string } } | null;
+    return {
+      ok: false as const,
+      status: response.status,
+      code: payload?.error?.code,
+      message: payload?.error?.message,
+    };
   };
 
   const submit = async (event: React.FormEvent) => {
@@ -48,11 +71,22 @@ export const AuthScreen: React.FC = () => {
       } else if (mode === 'signup') {
         const result = await authClient.signUp.email({ name: name.trim(), email: email.trim().toLowerCase(), password });
         if (result.error) throw result.error;
+        const bootstrap = await bootstrapWorkspace();
+        if (!bootstrap.ok) {
+          if (bootstrap.status === 401) {
+            setMode('login');
+            setMessage('Account created! Please verify your email address if required, then sign in.');
+            return;
+          }
+          throw bootstrap;
+        }
         window.location.assign('/dashboard');
         return;
       } else {
         const result = await authClient.signIn.email({ email: email.trim().toLowerCase(), password });
         if (result.error) throw result.error;
+        const bootstrap = await bootstrapWorkspace();
+        if (!bootstrap.ok) throw bootstrap;
         window.location.assign('/dashboard');
         return;
       }
@@ -61,13 +95,7 @@ export const AuthScreen: React.FC = () => {
       const code = typeof details.code === 'string' ? details.code : '';
       const status = typeof details.status === 'number' ? details.status : 0;
       console.warn('[auth] request failed', { mode, status, code });
-      setMessage(mode === 'reset'
-        ? 'We couldn’t send the password reset email. Check the address and try again.'
-        : mode === 'signup' && (code === 'USER_ALREADY_EXISTS' || status === 409)
-          ? 'An account already exists for this email. Sign in instead.'
-          : mode === 'login' && (code === 'INVALID_EMAIL_OR_PASSWORD' || status === 401)
-            ? 'The email or password is incorrect.'
-            : 'Authentication is temporarily unavailable. Please try again.');
+      setMessage(formatAuthErrorMessage(mode, error));
     } finally {
       setBusy(false);
     }

@@ -1,21 +1,10 @@
 import React, { useState } from 'react';
-import { 
-  TrendingUp, 
-  TrendingDown, 
-  Minus, 
-  AlertTriangle, 
-  CheckCircle2, 
-  ArrowUpRight, 
-  ShieldCheck, 
-  Info,
-  ChevronDown,
-  ChevronUp
-} from 'lucide-react';
+import { ArrowUpRight, Info, ChevronDown, ChevronUp } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
 import { HealthMetric } from '../../types';
 
 export const BusinessHealthMatrix: React.FC = () => {
-  const { healthMetrics, setActiveTab, setFinanceSubTab, setCustomerSubTab, openAIActionModal } = useBusiness();
+  const { healthMetrics, setActiveTab, setFinanceSubTab, setCustomerSubTab } = useBusiness();
   const [expandedId, setExpandedId] = useState<string | null>('health-receivables');
 
   const handleMetricAction = (metric: HealthMetric) => {

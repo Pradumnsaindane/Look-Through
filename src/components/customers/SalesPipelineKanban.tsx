@@ -1,10 +1,5 @@
 import React from 'react';
-import { 
-  AlertTriangle, 
-  ArrowRight, 
-  DollarSign,
-  Briefcase
-} from 'lucide-react';
+import { AlertTriangle, ArrowRight } from 'lucide-react';
 import { useBusiness } from '../../context/BusinessContext';
 import { Deal } from '../../types';
 

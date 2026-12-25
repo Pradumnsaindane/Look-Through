@@ -13,7 +13,7 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto p-4 rounded-xl border shadow-2xl backdrop-blur-md flex items-start gap-3 transition-all transform translate-y-0 animate-in slide-in-from-bottom-5 duration-200 ${
+            className={`lt-toast pointer-events-auto p-4 rounded-xl border flex items-start gap-3 transition-all transform translate-y-0 animate-in slide-in-from-bottom-5 duration-200 ${
               toast.type === 'success'
                 ? 'bg-slate-900/95 border-emerald-500/40 text-slate-100 shadow-emerald-500/10'
                 : toast.type === 'warning'

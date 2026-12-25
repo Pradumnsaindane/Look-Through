@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check } from 'lucide-react';
+import { useSessionUser } from '../immersive/hooks';
 import { goTo, jumpTo } from './navigation';
 import { useReveal } from './useReveal';
 
@@ -11,15 +12,15 @@ const plans = [
     name: 'Starter',
     summary: 'For an individual exploring the workspace on their own work.',
     featured: false,
-    bullets: ['Overview, today queue, and search', 'Personal meetings, tasks, and projects', 'Guided product walkthrough'],
+    bullets: ['Workspace overview, task queue, and search', 'Customer records and persisted tasks', 'Guided product walkthrough'],
     cta: 'Open workspace' as const,
   },
   {
     id: 'team',
     name: 'Team',
-    summary: 'For a team running shared meetings, projects, and learning in one place.',
+    summary: 'For a team running shared customers, tasks, and decisions in one place.',
     featured: true,
-    bullets: ['Shared workspace with roles and permissions', 'Connected meetings, projects, and learning paths', 'AI suggestions with approval steps'],
+    bullets: ['Shared workspace with roles and permissions', 'Customer records, tasks, and dashboard metrics', 'AI answers and prepared drafts with approval steps'],
     cta: 'Open workspace' as const,
   },
   {
@@ -35,9 +36,11 @@ const plans = [
 export const PricingSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
   const [audience, setAudience] = useState<Audience>('teams');
+  const { state } = useSessionUser();
+  const isAuthenticated = state === 'authenticated';
 
   const runCta = (cta: 'Open workspace' | 'Contact us') => {
-    if (cta === 'Open workspace') goTo('/dashboard');
+    if (cta === 'Open workspace') goTo(isAuthenticated ? '/dashboard' : '/signup');
     else jumpTo('contact');
   };
 
@@ -71,10 +74,19 @@ export const PricingSection: React.FC = () => {
           >
             <h3>{plan.name}</h3>
             <p>{plan.summary}</p>
-            <strong className="lp-price-amount">Content coming soon</strong>
-            <small className="lp-price-note">No price is shown until it is verified and published.</small>
+            <strong className="lp-price-amount">
+              {plan.id === 'organization' ? 'Custom rollout' : 'Self-serve'}
+            </strong>
+            <small className="lp-price-note">
+              {plan.id === 'organization'
+                ? 'Coordinate onboarding and security review with our team.'
+                : 'Start directly with a verified account and organization workspace.'}
+            </small>
             <button type="button" className="lp-price-cta" onClick={() => runCta(plan.cta)}>
-              {plan.cta} <ArrowRight size={14} style={{ verticalAlign: -2 }} />
+              {plan.cta === 'Open workspace'
+                ? isAuthenticated ? 'Open dashboard' : 'Create workspace'
+                : plan.cta}{' '}
+              <ArrowRight size={14} style={{ verticalAlign: -2 }} />
             </button>
             <ul>
               {plan.bullets.map((bullet) => (
