@@ -1,91 +1,70 @@
 import React from 'react';
-import { Lock, ShieldCheck, Users } from 'lucide-react';
 import { useReveal } from './useReveal';
-import { DemoVideoPlayer } from './DemoVideoPlayer';
 
-const securityPillars = [
+type Card =
+  | { kind: 'stat'; cls: string; big: string; cap: string; logo: string }
+  | { kind: 'quote'; text: string; name: string; role: string; init: string; bg: string };
+
+const CARDS: Card[] = [
+  { kind: 'stat', cls: 'pr-t10', big: '10X', cap: 'Revenue Boost', logo: 'LOGO' },
+  { kind: 'stat', cls: 'pr-t05', big: '2X', cap: 'Increase Efficiency', logo: 'logoipsum+' },
   {
-    icon: Lock,
-    title: 'Server-verified sessions',
-    body: 'Every API request verifies the Neon Auth session cookie server-side before loading or mutating any organization data.',
-    footer: 'HTTP-only same-origin cookies',
+    kind: 'quote',
+    text: '"Look Through has completely transformed how our team manages tasks. The platform has made our workflow seamless and boosted overall productivity."',
+    name: 'John Matthews', role: 'Project Manager', init: 'JM', bg: '#2563eb',
   },
   {
-    icon: Users,
-    title: 'Organization isolation',
-    body: 'Identity, organization ID, and role permissions are derived from PostgreSQL memberships—never accepted from client headers or payloads.',
-    footer: 'Owner · Admin · Manager · Employee · Viewer',
+    kind: 'quote',
+    text: '"With Look Through, we\'ve streamlined our project management, reducing time spent on administrative tasks. It\'s user-friendly, and our team is now more efficient than ever."',
+    name: 'Sarah Collins', role: 'Operations Lead', init: 'SC', bg: '#db2777',
   },
   {
-    icon: ShieldCheck,
-    title: 'Approval-gated AI actions',
-    body: 'AI workflows inspect only authorized records in your active organization and prepare drafts for explicit human approval.',
-    footer: 'Auditable runs & SSRF-protected research',
+    kind: 'quote',
+    text: '"We saw a massive improvement in our team\'s collaboration and communication. Look Through helped us organize tasks efficiently, leading to better outcomes across all projects."',
+    name: 'David Chen', role: 'Team Lead', init: 'DC', bg: '#9333ea',
   },
+  { kind: 'stat', cls: 'pr-t5x', big: '5X', cap: 'Team Growth', logo: 'LOGO' },
+  {
+    kind: 'quote',
+    text: '"We\'ve increased our efficiency by at least 40% since implementing Look Through. It\'s helped our team stay aligned and deliver exceptional results."',
+    name: 'Olivia Turner', role: 'Operations Director', init: 'OT', bg: '#f59e0b',
+  },
+  { kind: 'stat', cls: 'pr-t3x', big: '3X', cap: 'Increased Productivity', logo: 'LOGOIPSUM' },
 ];
 
-const architectureSpecs = [
-  { label: 'Authentication', value: 'Neon Auth / Better Auth' },
-  { label: 'Data isolation', value: 'Organization-scoped queries' },
-  { label: 'Access control', value: 'Role-based permissions' },
-  { label: 'Audit trail', value: 'Persisted action logs' },
-];
+const XIcon: React.FC = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.8 2h6.4l4.4 5.9L18.9 2Zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20Z" /></svg>
+);
 
 export const ProofSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
-
   return (
-    <>
-      <section id="security" ref={ref} className="story-section" aria-labelledby="lp-security-title">
-        <div className="lp-label">Security &amp; product architecture</div>
-        <div className="story-split-heading">
-          <h2 id="lp-security-title" className="lp-h2 lp-reveal">Built with server-enforced<br /><em>boundaries from day one.</em></h2>
-          <p className="lp-reveal">
-            Look Through separates public product pages from organization-backed data. Guests cannot query
-            customer, financial, or AI endpoints without a verified session and active organization membership.
-          </p>
-        </div>
-
-        <div className="lp-proof-grid">
-          {securityPillars.map((item, index) => {
-            const Icon = item.icon;
-            return (
-              <article className="lp-proof-card lp-reveal" key={item.title} style={{ transitionDelay: `${index * 80}ms` }}>
-                <Icon size={22} aria-hidden="true" />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <footer>{item.footer}</footer>
-              </article>
-            );
-          })}
-        </div>
-
-        <div className="lp-video" aria-label="Product Walkthrough Video" style={{ padding: 0, border: 'none', background: 'transparent', minHeight: 'unset' }}>
-          <DemoVideoPlayer />
-        </div>
-      </section>
-
-      <section id="about" className="story-section" aria-labelledby="lp-about-title">
-        <div className="lp-label">Platform foundations</div>
-        <div className="story-split-heading">
-          <h2 id="lp-about-title" className="lp-h2">Built for teams who<br /><em>run the work.</em></h2>
-          <p className="lp-lead">
-            Look Through brings customer records, deals, invoices, tasks, and grounded AI intelligence into one
-            operating system—without sacrificing data isolation or auditability.
-          </p>
-        </div>
-
-        <div className="lp-team">
-          {architectureSpecs.map((spec) => (
-            <article className="lp-team-card" key={spec.label}>
-              <strong>{spec.value}</strong>
-              <small>{spec.label}</small>
+    <section id="testimonials" ref={ref} className="story-section" aria-labelledby="pr-testi-title">
+      <div className="pr-center-head">
+        <span className="lp-label lp-reveal">Testimonials</span>
+        <h2 id="pr-testi-title" className="lp-h2 lp-reveal" style={{ marginTop: 22 }}>What Our Users Are<br />Saying About Us</h2>
+      </div>
+      {([[CARDS[0], CARDS[1], CARDS[2]], [CARDS[3], CARDS[4]], [CARDS[5], CARDS[6], CARDS[7]]] as const).map((row, ri) => (
+        <div className={ri === 1 ? 'pr-trow2' : 'pr-trow3'} key={ri} style={{ marginTop: ri === 0 ? 52 : undefined }}>
+          {row.map((c) => c.kind === 'stat' ? (
+            <article className={`pr-tcard stat ${c.cls} lp-reveal`} key={c.big}>
+              <span className="big">{c.big}</span><span className="cap">{c.cap}</span>
+              <span className="lg" aria-hidden="true">{c.logo}</span>
+            </article>
+          ) : (
+            <article className="pr-tcard quote lp-reveal" key={c.name}>
+              <p>{c.text}</p>
+              <div className="who">
+                <span className="av" style={{ background: c.bg }} aria-hidden="true">{c.init}</span>
+                <span><b>{c.name}</b><small>{c.role}</small></span>
+                <span className="x" aria-hidden="true"><XIcon /></span>
+              </div>
             </article>
           ))}
         </div>
-      </section>
-    </>
+      ))}
+      <p className="pr-illustrative">Testimonials and figures reproduced from the reference design — replace with verified customer quotes and metrics before launch.</p>
+    </section>
   );
 };
-
 export default ProofSection;

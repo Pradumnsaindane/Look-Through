@@ -11,6 +11,7 @@ import { NotificationDrawer } from './components/layout/NotificationDrawer';
 import { ToastContainer } from './components/layout/ToastContainer';
 import { ImmersiveDashboard } from './components/immersive/ImmersiveDashboard';
 import { ProductStory } from './components/dashboard/ProductStory';
+import { PrivacyPolicyPage } from './components/landing/PrivacyPolicy';
 const THEME_KEY = 'look-through.theme';
 
 const IntroPage: React.FC = () => {
@@ -85,6 +86,7 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  if (path === '/privacy-policy') return <PrivacyPolicyPage />;
   const route = resolveAppRoute(path);
   if (route === 'landing') return <IntroPage />;
   if (route === 'login') return <AuthRoute mode="login" />;

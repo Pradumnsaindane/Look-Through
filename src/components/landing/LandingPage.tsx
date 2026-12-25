@@ -1,37 +1,39 @@
 import React from 'react';
 import './landing.css';
+import './prismo.css';
 import { LandingNav } from './LandingNav';
 import { HeroSection } from './HeroSection';
 import { StorySection } from './StorySection';
-import { FeatureLab } from './FeatureLab';
-import { MarketingFeatureBento } from '../ui/marketing-feature-bento';
-import { WalkthroughSection } from './WalkthroughSection';
+import { PainPointSection } from './PainPointSection';
 import { ProofSection } from './ProofSection';
 import { PricingSection } from './PricingSection';
-import { FaqSection } from './FaqSection';
+import { AboutSection } from './AboutSection';
+import { ComparisonSection } from './ComparisonSection';
+import { DarkProductSection } from './DarkProductSection';
+import { FeatureLab } from './FeatureLab';
+import { IndustrySection } from './IndustrySection';
 import { ContactSection } from './ContactSection';
-import { CtaSection, LandingFooter } from './LandingFooter';
+import { FaqSection } from './FaqSection';
+import { TrialAndFooter } from './LandingFooter';
 
-type LandingPageProps = { dark?: boolean; onThemeToggle?: () => void };
-
-export const LandingPage: React.FC<LandingPageProps> = ({ dark, onThemeToggle }) => (
+export const LandingPage: React.FC = () => (
   <div className="story-site">
-    <LandingNav dark={dark} onThemeToggle={onThemeToggle} />
-    <main>
+    <LandingNav />
+    <main id="main">
       <HeroSection />
       <StorySection />
-      <FeatureLab />
-      <MarketingFeatureBento />
-      <WalkthroughSection />
+      <PainPointSection />
       <ProofSection />
       <PricingSection />
-      <FaqSection />
+      <AboutSection />
+      <ComparisonSection />
+      <DarkProductSection />
+      <FeatureLab />
+      <IndustrySection />
       <ContactSection />
-      <CtaSection />
+      <FaqSection />
     </main>
-    <div className="lp-footer-wrap">
-      <LandingFooter />
-    </div>
+    <TrialAndFooter />
   </div>
 );
 

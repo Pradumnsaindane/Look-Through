@@ -1,91 +1,138 @@
-# Look Through
+# Look Through — Task Management Marketing Website
 
-An intelligent business operating system: customers, deals, finance, work, analytics and a permission-checked AI layer in one workspace. The `/dashboard` experience is a continuous, scroll-driven glass interface over a WebGL planet, with module pages (Customers, Finance, Work, Analytics, AI, Alerts, Integrations, Settings) opening inside it.
+A complete, production-quality responsive marketing site for **Look Through**, rebuilt from the supplied
+desktop reference (1200 × 15783) inside this repository's existing stack: **Vite + React 19 +
+TypeScript + Tailwind CSS v4**, with the existing `/api/contact` serverless endpoint.
 
-This package is the **actual source application**: React frontend, serverless API handlers, Drizzle schema, SQL migrations, tests and docs. It is not a static preview.
+The public landing route (`/` and `/intro`) renders the Look Through page. The `/dashboard` app is unchanged.
 
-## 1. Architecture at a glance
+## Setup
 
-| Layer | Where | Notes |
-|---|---|---|
-| Frontend | `src/`, `index.html`, `public/`, `vite.config.ts` | React 19 + TypeScript + Vite 8 + Tailwind 4 |
-| Immersive dashboard | `src/components/immersive/` | Sections, floating nav, planet scene (three.js r0.143 loaded lazily from a CDN; CSS fallback) |
-| API | `api/*.ts` | **Vercel serverless functions** (`ai`, `contact`, `customers`, `dashboard`, `tasks`) |
-| Local API | `vite.config.ts` (`apiDevBridge`) | Dev-only bridge so `npm run dev` serves `/api/*` from the same handlers |
-| Server logic | `src/server/` | auth session verification, authorization policy, domain modules, Drizzle access |
-| Database | `src/server/persistence/schema.ts`, `migrations/*.sql` | PostgreSQL (Neon) via `drizzle-orm` + `pg` |
-| Auth | Neon Auth (Better Auth) | Browser client `src/auth/neonAuthClient.ts`; server verifies sessions |
-| Tests | `tests/*.test.js` | Node's built-in test runner |
-
-The repository layout is intentionally **flat** (not split into `frontend/` and `backend/`): Vercel requires `api/` at the project root and the TypeScript/Vite config and imports depend on the current paths. See `docs/ARCHITECTURE.md`.
-
-## 2. Prerequisites
-- **Node.js 22 LTS** (minimum 20.19, required by Vite 8). `.nvmrc` is included: `nvm use`.
-- npm 10+
-- A **Neon** account (free tier is fine) for PostgreSQL and Neon Auth.
-- macOS / VS Code terminal commands are shown below; they also work on Linux.
-
-## 3. Quick start (macOS, VS Code terminal)
 ```bash
-cd look-through-complete
-nvm use                      # or install Node 22 from nodejs.org
-npm ci                       # reproducible install from package-lock.json
-cp .env.example .env         # then edit .env (see §4)
-npm run db:migrate           # apply SQL migrations to your Neon database (see §5)
-npm run dev                  # http://localhost:5173  (API served at /api/* by the dev bridge)
+npm install
+npm run dev        # http://localhost:5173
 ```
-Without a database or auth URL the app still runs: the interface loads, every visitor is a guest, and API calls return honest errors. **Nothing is reported as connected until you configure and verify it.**
 
-## 4. Environment variables
-Copy `.env.example` to `.env`. Never commit `.env`. Variables starting with `VITE_` are public in the browser bundle.
+## Checks
 
-| Variable | Required | Scope | Purpose / example |
-|---|---|---|---|
-| `DATABASE_URL` | Yes (for any data) | Server only | Neon connection string, `postgresql://USER:PASSWORD@HOST/DB?sslmode=require`. Also accepted: `POSTGRES_URL`, `POSTGRES_PRISMA_URL`, `POSTGRES_URL_NON_POOLING`, `NEON_DATABASE_URL` |
-| `NEON_AUTH_BASE_URL` | Yes (for sign-in / protected API) | Server only | Neon Auth base URL; the server calls `<base>/get-session` to verify the cookie. Fallbacks: `VITE_NEON_AUTH_URL`, `NEON_AUTH_URL`, `BETTER_AUTH_URL` |
-| `VITE_NEON_AUTH_URL` | Yes (for browser sign-in) | **Public** | Same Neon Auth URL; empty disables the browser auth client |
-| `VITE_API_BASE_URL` | No | Public | Defaults to `/api` |
-| `VITE_APP_VERSION` | No | Public | Version label, default `0.0.0` |
-| `LOG_LEVEL` | No | Server | `debug`/`info`/`warn`/`error` |
+```bash
+npm run typecheck  # tsc -b
+npm run lint       # oxlint src
+npm run format:check
+npm test           # node --test tests/**/*.test.js
+npm run build      # tsc -b && vite build
+```
 
-There is **no OpenAI/LLM key**: the AI layer is a tool orchestrator over your own data (see `docs/API_DOCUMENTATION.md`). `BETTER_AUTH_SECRET` is not read by this code (Neon Auth manages its own secret), so it is not in `.env.example`.
+Latest verified results are listed in the handoff notes for the commit that introduced this page
+(typecheck, lint, format, full test suite and production build all run; see git history).
 
-## 5. Neon database setup and migrations
-1. Create a Neon project and database; copy the connection string into `DATABASE_URL`.
-2. Run `npm run db:migrate:plan` to list migrations (no database needed).
-3. Run `npm run db:migrate`. It records applied files in `schema_migrations` and runs each file in a transaction. The shipped SQL uses `if not exists`, so it is safe to run against an already-provisioned database.
-4. Optional, **development databases only**: `npm run db:seed:dev` inserts one sample organization/user/customer (`*.example.test`). It refuses to run with `NODE_ENV=production`.
+## Page structure (reference order)
 
-More detail, relationships, indexes and tenant isolation: `docs/DATABASE_SETUP.md`. Authentication and the first-user/organization requirement: `docs/AUTHENTICATION.md`.
+1. Floating white navigation — Look Through brand, Home / Features / Pricing / About / Comparison,
+   outlined **Join Waitlist**, black **Contact Us**
+2. Hero — “Task Management Made Simple and Powerful”, peach/pink/lavender banded glow with grain,
+   rating row, browser-framed task dashboard with pastel gradient border (Dark/Light/Blue preview switch works)
+3. “Backed by the best” logo strip (reference `logoipsum` placeholders)
+4. Alternating features — Task Management 2×2 grid + layered interface cards; Powerful Features timeline panel + checklist
+5. Pain-point statement (“Wave goodbye to unnecessary complexity”) + 4-metric row
+6. Testimonials — asymmetric grid of white/pastel stat and quote cards
+7. Pricing — **Basic $10 / Pro $25 / Enterprise $39 per member / month**, Monthly/Yearly switch,
+   startup-program banner, trust row
+8. About — “The Journey Behind Look Through” card, team slot, 4 stat cards
+9. Comparison — Other Platforms vs Look Through (V/S badge)
+10. Dark product overview — layered dashboard with floating assign/copywriting cards, 4 feature
+    columns, “Other Interesting Features” chips
+11. Unique Features — stacked, arrow-key-navigable tabs (Meetings / Planning / Documents) +
+    highlighted customer quotation (Rachel Lewis)
+12. Industry Insights — Marketing / Management / Sales / Design / Development tabs
+13. Contact — hello@lookthrough.com / call / office options + “Send us your query” form
+14. FAQs — two-column expandable accordion (10 questions) + help banner
+15. Dark closing trial CTA with waitlist email capture + multi-column footer
 
-## 6. Scripts (all implemented in `package.json`)
-| Command | What it does |
-|---|---|
-| `npm ci` | Clean, lockfile-exact install |
-| `npm run dev` | Vite dev server with the local `/api` bridge |
-| `npm run typecheck` | `tsc -b` |
-| `npm run lint` | `oxlint src` |
-| `npm run format:check` | `scripts/check-format.mjs` |
-| `npm run build` | `tsc -b && vite build` → `dist/` |
-| `npm run preview` | Serve the production build (frontend only; **no** `/api` bridge) |
-| `npm test` | `node --test tests/**/*.test.js` |
-| `npm run db:migrate` / `db:migrate:plan` / `db:seed:dev` | Migration runner (`scripts/migrate.mjs`) |
+Responsive rules: 40px gutters / 100px section padding (desktop), 30px / 80px (tablet ≤900px),
+16px / 50px (phone ≤640px), centered 1120px content width. No horizontal overflow; content flows
+naturally on mobile (the blank gap in the mobile capture is not reproduced).
 
-## 7. Deployment (Vercel)
-`vercel.json` rewrites every non-`/api` path to `index.html` (SPA) and `api/*.ts` deploy as serverless functions. Set `DATABASE_URL`, `NEON_AUTH_BASE_URL` and `VITE_NEON_AUTH_URL` in the Vercel project settings, run `npm run db:migrate` once against the production database, then deploy. **Azure Functions is not supported**: there is no Azure runtime implementation in this project.
+## Environment variables & form integration
 
-## 8. API summary
-`GET/POST/PATCH/DELETE /api/customers`, `GET/POST/PATCH/DELETE /api/tasks`, `GET /api/dashboard`, `POST /api/ai`, `POST /api/contact`. Full reference: `docs/API_DOCUMENTATION.md`.
+Both forms POST JSON to the existing serverless endpoint **`/api/contact`** (Vercel function in
+production; Vite dev bridge locally). Server-side validation, same-origin check, honeypot spam
+field (`website`), and transparent error reporting are inherited from that endpoint. Topic
+`waitlist` was added for the trial/waitlist form; the contact form sends topic `other` with the
+subject prefixed into the message.
 
-## 9. Known limitations (honest list)
-- **Not verified against a live Neon database or live Neon Auth in the packaging environment.** Tenant isolation is covered by the included server tests with test doubles, not by a live end-to-end run. You must verify with your own credentials.
-- Persisted API modules today: customers, tasks, dashboard aggregates, AI tool runs, contact form. Other module screens (parts of Finance, Work sub-tabs, Settings, Alerts/Integrations state) are partly client-side state, as recorded in `docs/PRODUCTION_READINESS_AUDIT.md`. Settings contains in-memory defaults that are not persisted.
-- Meetings, Projects UI, Notes, Learning and Team collaboration have no backend; the dashboard labels them "Coming soon".
-- Integration "connected" toggles are local state, not verified connections; the dashboard never claims "connected".
-- The planet scene loads three.js r0.143 from `unpkg.com` and its model/texture files from a third-party bucket. Self-host these for production; the CSS fallback activates if they fail.
-- `npm run lint` reported pre-existing warnings in the audit baseline (unused imports and similar).
-- No LICENSE file exists in the source project, so none is included: add the license you intend.
-- `docs/LEGACY_PRODUCT_NOTES.md` is old product copy with illustrative figures.
+| Variable | Required for | Notes |
+|---|---|---|
+| `DATABASE_URL` | Persisting contact/waitlist submissions | Neon/Postgres connection string. **If unset, the API returns `503 CONTACT_DELIVERY_UNAVAILABLE` and the UI shows an error — it never fakes success.** |
 
-## 10. Troubleshooting
-See `docs/TROUBLESHOOTING.md`.
+Local dev without a database: submissions will correctly report “nothing was sent”.
+To enable persistence: create the database, run `npm run db:migrate`, set `DATABASE_URL`, redeploy.
+
+## Deployment
+
+```bash
+npm run build   # outputs dist/
+```
+
+Deploy `dist/` as a static site and `api/*.ts` as Vercel serverless functions (existing
+`vercel.json` rewrites non-API routes to `index.html`). Set `DATABASE_URL` in the host's
+environment. Before launch, replace `YOUR-DOMAIN` in `public/sitemap.xml` and the commented
+sitemap line in `public/robots.txt` with the production domain, and confirm `og:` metadata in
+`index.html` if a custom share image is added.
+
+## Brand assets
+
+The supplied “Lookthrough Symbol” artwork (`1.png` full lockup, `2.png` glasses symbol) was trimmed and
+converted to transparent black/white PNGs in `public/brand/` (`look-through-lockup*.png`,
+`look-through-symbol*.png`) and is used via `src/components/brand/LookThroughLogo.tsx` in the
+navigation, dashboard preview, comparison card, footer, privacy page, and as the favicon.
+
+## Asset substitutions (reference is a template)
+
+The reference itself contains placeholder/template content. The following are reproduced from the
+reference for layout fidelity and **must be verified/replaced before making public claims**:
+
+- **Metrics & ratings** (200K+ projects daily, 4.9 rating / 300k users, 300K+/500K+/15M+/150K+,
+  65k+/24k+/22k+/98%): shown as in the reference; a note under Testimonials flags them as
+  reference content. Verify or remove before launch.
+- **Testimonials & highlighted quote** (John Matthews, Sarah Collins, David Chen, Olivia Turner,
+  Rachel Lewis / Velocity Tech): reference copy, labelled illustrative on the page. Replace with
+  approved customer quotes/photos (avatars are initial tiles, no photos are used).
+- **Logos** (`logoipsum` wordmarks are the reference's own placeholders): replace with real,
+  permissioned customer logos.
+- **Team photo** (Andrew / Johnson / Mathew): an illustrated placeholder panel with labelled
+  slots — drop in a real team photograph of the same proportions.
+- **Dashboard & interface illustrations**: rebuilt as real HTML/CSS (`DashboardPreview.tsx`,
+  layered cards, timeline, mini-UIs) so they stay crisp and replaceable; no screenshot is embedded.
+- **Phone number** (`+00 0000 000 00`) and office location: reference placeholders — configure
+  real details. “Get Direction” opens a generic Google Maps office search.
+- **Social links** point at platform roots (linkedin.com, x.com, instagram.com) with
+  `aria-label`s noting the company profile URLs still need configuration.
+- **Industry tab copy** for Management/Sales/Design/Development and the Planning/Documents tab
+  bodies are concise replacement copy written for this rebuild (Marketing tab and Meetings tab
+  follow the reference). FAQ answers are likewise concise replacements for the reference questions.
+- **Pricing**: Basic/Pro/Enterprise at $10/$25/$39 per member/month with “Start 7-day free trial”
+  CTAs, exactly as shown in the screenshot. The Monthly/Yearly switch is functional, but **no
+  yearly price is invented** — selecting Yearly keeps the monthly rate and states the yearly total
+  is confirmed before payment.
+- **Fonts**: Inter Tight + Inter (Google Fonts) with system fallbacks. Inter Display and Switzer
+  stacks are declared first in the token chain but are only used if locally available (no
+  unlicensed font files are bundled).
+
+## Remaining blockers
+
+1. `DATABASE_URL` must be configured for form persistence (forms degrade honestly to an error state without it).
+2. Verify/replace all template metrics, testimonials, logos, team photo, phone/office details, and social profile URLs listed above.
+3. Replace `YOUR-DOMAIN` placeholders in `public/sitemap.xml` / `public/robots.txt`.
+4. `/privacy-policy` is a placeholder page — replace with the approved policy (counsel-reviewed) before launch.
+
+## Tests
+
+`tests/prismo-landing.test.js` (8 tests) covers: hero rendering (headline, dashboard rows, rating,
+no “Prisma” branding), pricing amounts + billing switch + feature lists, all 10 FAQ questions with
+the first expanded, industry tabs defaulting to Marketing, contact-form validation (valid/invalid
+email/short message/short name), and API-level waitlist submissions — accepted+stored, invalid
+email rejected before storage, and unconfigured-inbox `503` with no fake success. The pre-existing
+suite (contact endpoint, authorization, migrations) continues to run under `npm test`.
+Mobile-menu Escape-to-close, tab arrow-key navigation, and form loading/success/error states are
+implemented in the components and were verified manually in a browser at 390/810/1200/1440px.

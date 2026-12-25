@@ -1,30 +1,27 @@
-import React, { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { LookThroughMark } from '../brand/LookThroughMark';
-import { useSessionUser } from '../immersive/hooks';
-import { goTo, jumpTo } from './navigation';
+import React, { useEffect, useRef, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { LookThroughLogo } from '../brand/LookThroughLogo';
+import { jumpTo } from './navigation';
 
-type NavItem = { id: string; label: string };
-
-const navItems: NavItem[] = [
-  { id: 'preview', label: 'Product' },
+const navItems = [
+  { id: 'top', label: 'Home' },
   { id: 'features', label: 'Features' },
-  { id: 'how-it-works', label: 'How it works' },
-  { id: 'security', label: 'Security' },
+  { id: 'pricing', label: 'Pricing' },
   { id: 'about', label: 'About' },
+  { id: 'comparison', label: 'Comparison' },
 ];
 
-type LandingNavProps = { dark?: boolean; onThemeToggle?: () => void };
-
-export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeToggle }) => {
+export const LandingNav: React.FC = () => {
   const [open, setOpen] = useState(false);
-  const { state } = useSessionUser();
-  const isAuthenticated = state === 'authenticated';
+  const burgerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        burgerRef.current?.focus();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
@@ -32,101 +29,52 @@ export const LandingNav: React.FC<LandingNavProps> = ({ dark = false, onThemeTog
 
   const navigate = (id: string) => {
     setOpen(false);
-    jumpTo(id);
-  };
-
-  const goHome = (event: React.MouseEvent) => {
-    const path = window.location.pathname;
-    if (path === '/' || path === '/intro') {
-      event.preventDefault();
-      setOpen(false);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
+    if (id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else jumpTo(id);
   };
 
   return (
-    <>
+    <div className="lp-nav-shell">
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="lp-nav">
-        <a className="lp-nav-brand" href="/" onClick={goHome} aria-label="Look Through home">
-          <LookThroughMark showWordmark />
+        <a className="lp-nav-brand" href="#top" aria-label="Look Through home" onClick={(e) => { e.preventDefault(); navigate('top'); }}>
+          <LookThroughLogo variant="lockup" style={{ height: 30, width: 'auto' }} />
         </a>
-
-        <nav className="lp-nav-links" aria-label="Primary navigation">
+        <nav className="lp-nav-links" aria-label="Primary">
           {navItems.map((item) => (
-            <button key={item.id} type="button" onClick={() => navigate(item.id)}>
-              {item.label}
-            </button>
+            <button key={item.id} type="button" onClick={() => navigate(item.id)}>{item.label}</button>
           ))}
         </nav>
-
         <div className="lp-nav-actions">
+          <button type="button" className="lp-pill-btn is-outline" onClick={() => jumpTo('trial')}>Join Waitlist</button>
+          <button type="button" className="lp-pill-btn lp-primary" onClick={() => jumpTo('contact')}>Contact Us</button>
           <button
-            type="button"
-            className="lp-icon-btn"
-            onClick={onThemeToggle}
-            aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}
-            aria-pressed={dark}
-          >
-            {dark ? <Sun size={16} /> : <Moon size={16} />}
-          </button>
-          {isAuthenticated ? (
-            <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-              Open dashboard
-            </button>
-          ) : (
-            <>
-              <button type="button" className="lp-pill-btn is-ghost" onClick={() => goTo('/login')}>
-                Sign In
-              </button>
-              <button type="button" className="lp-pill-btn" onClick={() => goTo('/dashboard')}>
-                Get Started
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="lp-icon-btn lp-burger"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="lp-mobile-menu"
+            ref={burgerRef}
+            type="button" className="lp-icon-btn lp-burger"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open} aria-controls="pr-mobile-menu"
             aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
           >
-            {open ? <X size={18} /> : <Menu size={18} />}
+            {open ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
           </button>
         </div>
       </header>
-
       {open && (
-        <div id="lp-mobile-menu" className="lp-mobile-panel">
+        <nav id="pr-mobile-menu" className="lp-mobile-panel" aria-label="Mobile">
           {navItems.map((item) => (
             <button key={item.id} type="button" onClick={() => navigate(item.id)}>
-              {item.label}
-              <span aria-hidden="true">→</span>
+              {item.label}<span aria-hidden="true">→</span>
             </button>
           ))}
-          <button type="button" onClick={() => { setOpen(false); jumpTo('contact'); }}>
-            Contact
-            <span aria-hidden="true">→</span>
+          <button type="button" onClick={() => { setOpen(false); jumpTo('trial'); }}>
+            Join Waitlist<span aria-hidden="true">→</span>
           </button>
-          {isAuthenticated ? (
-            <button type="button" className="lp-mobile-cta" onClick={() => { setOpen(false); goTo('/dashboard'); }}>
-              Open dashboard
-            </button>
-          ) : (
-            <>
-              <button type="button" onClick={() => { setOpen(false); goTo('/login'); }}>
-                Sign In
-                <span aria-hidden="true">→</span>
-              </button>
-              <button type="button" className="lp-mobile-cta" onClick={() => { setOpen(false); goTo('/dashboard'); }}>
-                Get Started
-              </button>
-            </>
-          )}
-        </div>
+          <button type="button" className="lp-mobile-cta" onClick={() => { setOpen(false); jumpTo('contact'); }}>
+            Contact Us
+          </button>
+        </nav>
       )}
-    </>
+    </div>
   );
 };
-
 export default LandingNav;

@@ -1,46 +1,54 @@
 import React, { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { jumpTo } from './navigation';
 import { useReveal } from './useReveal';
 
-const faqs: [string, string][] = [
-  ['What does Look Through replace?', 'It gives a team one operating view for customer records, tasks, dashboard metrics, and finance entries instead of asking everyone to search across disconnected tools.'],
-  ['Can I start with an empty workspace?', 'Yes. New workspaces begin empty. You add the records that matter to your team, and demo context stays separate from real data.'],
-  ['How does the AI assistant work?', 'The assistant reads authorized records, explains verified signals, and prepares a recommendation for your review. It never silently executes consequential changes.'],
-  ['Do I need an accounting integration?', 'No. You can start by recording supported income, expenses, invoices, and payments directly. Integrations are shown only when they are actually configured.'],
-  ['Is our data isolated?', 'Records are scoped to the authenticated organization, and every protected operation is checked on the server before it runs.'],
-  ['Where can I see pricing?', 'Pricing is shown in the section above as “Content coming soon” until the commercial model is connected — no plan prices or billing claims are invented in the meantime.'],
-  ['How do I reach the team?', 'Use the contact form on this page. It validates your message and reports the real submission outcome from the server.'],
+const FAQS: [string, string][] = [
+  ['What is Look Through?', 'Look Through is the connected workspace for teams — meetings, tasks, projects, learning, and operations brought together in one clear view, with AI assistance that prepares the next step for your review.'],
+  ['How can I track team progress?', 'Open any project timeline to see phases, owners, and completion at a glance — blocked items are flagged with the decision they are waiting on.'],
+  ['How does Look Through improve productivity?', 'Work stays in one place: priorities, deadlines, comments, and files are attached to the task itself, so less time goes to chasing context across tools.'],
+  ['Can I manage multiple projects at once?', 'Yes. Each project keeps its own board and timeline, and your teams view brings active work from every project together.'],
+  ['Is Look Through easy to use?', 'Boards mirror the familiar in-progress, todo, and done columns, and custom fields let each team shape tasks to its own workflow.'],
+  ['Does Look Through offer task automation?', 'Bulk actions and smart labels help you update many tasks at once. Automation capabilities shown in the product preview are illustrative — confirm the current feature set at signup.'],
+  ['Can I integrate Look Through with other tools?', 'Enterprise plans list dedicated integrations; availability depends on your plan. Integrations appear in your workspace only once they are configured.'],
+  ['Is there a mobile version of Look Through?', 'Look Through is built responsively, so boards and timelines remain usable on phones and tablets between meetings.'],
+  ['Is Look Through suitable for small teams?', 'Yes — the Basic plan is designed for small teams and startups, and you can invite more people as you grow.'],
+  ['How secure is Look Through?', 'Enterprise plans include SAML SSO and security enhancements. Data is scoped to your organization and protected operations are checked on the server.'],
 ];
 
 export const FaqSection: React.FC = () => {
   const ref = useReveal<HTMLElement>();
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState<number | null>(0);
+  const left = FAQS.map((f, i) => ({ ...{ q: f[0], a: f[1] }, i })).filter((_, idx) => idx % 2 === 0);
+  const right = FAQS.map((f, i) => ({ q: f[0], a: f[1], i })).filter((_, idx) => idx % 2 === 1);
+
+  const item = (q: string, a: string, i: number) => (
+    <div className="pr-faq-item" key={q} aria-expanded={open === i}>
+      <button type="button" onClick={() => setOpen(open === i ? null : i)}
+        aria-expanded={open === i} aria-controls={`pr-faq-panel-${i}`} id={`pr-faq-btn-${i}`}>
+        {q}<span className="pm" aria-hidden="true">+</span>
+      </button>
+      {open === i && <p className="ans" id={`pr-faq-panel-${i}`} role="region" aria-labelledby={`pr-faq-btn-${i}`}>{a}</p>}
+    </div>
+  );
 
   return (
-    <section id="faq" ref={ref} className="story-section story-faq" aria-labelledby="lp-faq-title">
-      <div>
-        <div className="lp-label">Questions, answered</div>
-        <h2 id="lp-faq-title" className="lp-h2">Make the next<br /><em>decision easier.</em></h2>
-        <p>Everything worth knowing before bringing your team’s context together.</p>
+    <section id="faq" ref={ref} className="story-section" aria-labelledby="pr-faq-title">
+      <div className="pr-center-head">
+        <span className="lp-label lp-reveal">FAQs</span>
+        <h2 id="pr-faq-title" className="lp-h2 lp-reveal" style={{ marginTop: 22 }}>Frequently Asked Questions</h2>
       </div>
-      <div className="faq-list">
-        {faqs.map(([question, answer], index) => (
-          <div className={`faq-item${open === index ? ' faq-open' : ''}`} key={question}>
-            <button
-              type="button"
-              onClick={() => setOpen(open === index ? -1 : index)}
-              aria-expanded={open === index}
-              aria-controls={`lp-faq-panel-${index}`}
-            >
-              <strong>{question}</strong>
-              <ChevronDown size={17} aria-hidden="true" />
-            </button>
-            {open === index && <p id={`lp-faq-panel-${index}`}>{answer}</p>}
-          </div>
-        ))}
+      <div className="pr-faq-grid lp-reveal">
+        <div>{left.map(({ q, a, i }) => item(q, a, i))}</div>
+        <div>{right.map(({ q, a, i }) => item(q, a, i))}</div>
+      </div>
+      <div className="yellow-help lp-reveal">
+        <div>
+          <b>Have Questions? We’re Here to Help!</b>
+          <p>Reach out to our support team for any queries or assistance.</p>
+        </div>
+        <button type="button" className="lp-pill-btn" onClick={() => jumpTo('contact')}>Contact Us</button>
       </div>
     </section>
   );
 };
-
 export default FaqSection;
