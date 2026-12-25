@@ -76,9 +76,9 @@ npm run build   # outputs dist/
 
 Deploy `dist/` as a static site and `api/*.ts` as Vercel serverless functions (existing
 `vercel.json` rewrites non-API routes to `index.html`). Set `DATABASE_URL` in the host's
-environment. Before launch, replace `YOUR-DOMAIN` in `public/sitemap.xml` and the commented
-sitemap line in `public/robots.txt` with the production domain, and confirm `og:` metadata in
-`index.html` if a custom share image is added.
+environment. `public/sitemap.xml` and `public/robots.txt` point at the current production domain
+(`https://look-through.vercel.app`); update them if a custom domain replaces it, and confirm `og:`
+metadata in `index.html` if a custom share image is added.
 
 ## Brand assets
 
@@ -123,7 +123,7 @@ reference for layout fidelity and **must be verified/replaced before making publ
 
 1. `DATABASE_URL` must be configured for form persistence (forms degrade honestly to an error state without it).
 2. Verify/replace all template metrics, testimonials, logos, team photo, phone/office details, and social profile URLs listed above.
-3. Replace `YOUR-DOMAIN` placeholders in `public/sitemap.xml` / `public/robots.txt`.
+3. Update `public/sitemap.xml` / `public/robots.txt` if a custom domain replaces `https://look-through.vercel.app`.
 4. `/privacy-policy` is a placeholder page — replace with the approved policy (counsel-reviewed) before launch.
 
 ## Tests
