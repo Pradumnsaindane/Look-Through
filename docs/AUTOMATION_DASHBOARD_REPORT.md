@@ -72,11 +72,9 @@ All quality gates pass locally, including a **real PostgreSQL** integration suit
 
 | Route | Methods | Purpose |
 | --- | --- | --- |
-| `api/automations.ts` | `GET`, `POST`, `PATCH`, `DELETE` | Overview/list/detail/test-data; create draft or template; activate/deactivate; save draft/metadata; delete |
+| `api/automations.ts` | `GET`, `POST`, `PATCH`, `DELETE` | Overview/list/detail/test-data plus `GET ?view=templates` and `GET ?view=integrations` catalogs; create draft or template; activate/deactivate; save draft/metadata; delete |
 | `api/automation-executions.ts` | `GET`, `POST` | History list/detail; `test`, `run`, `retry`; in-memory rate limit 60 executions/min per org+user |
 | `api/automation-triggers.ts` | `POST` | Authenticated, org-scoped due-trigger check (`automations.execute`) used by the UI button / optional scheduler |
-| `api/automation-templates.ts` | `GET` | Template catalog + capabilities + action catalog |
-| `api/automation-integrations.ts` | `GET` | Native/planned provider catalog, safe connection metadata, security statement |
 | `api/automation-cron.ts` | `GET`/`POST` | Cross-org scheduler entry point; requires server-side `CRON_SECRET` (timing-safe bearer comparison), returns `503` when not configured |
 | `api/customers.ts` | POST hook | After a customer is created, calls `dispatchCustomerCreated` in a guarded `try/catch`; automation failure never rolls back customer creation |
 
@@ -267,8 +265,6 @@ All commands were run from the repository root on 2026-12-25 after the final cod
 - `api/automations.ts`
 - `api/automation-executions.ts`
 - `api/automation-triggers.ts`
-- `api/automation-templates.ts`
-- `api/automation-integrations.ts`
 - `api/automation-cron.ts`
 
 **New UI**

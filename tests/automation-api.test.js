@@ -159,8 +159,10 @@ before(async () => {
     await vite.ssrLoadModule('/api/automation-executions.ts')
   )._clearAutomationRunRateLimitForTests
   handleTriggers = (await vite.ssrLoadModule('/api/automation-triggers.ts')).default
-  handleTemplates = (await vite.ssrLoadModule('/api/automation-templates.ts')).default
-  handleIntegrations = (await vite.ssrLoadModule('/api/automation-integrations.ts')).default
+  handleTemplates = (req, res) =>
+    handleAutomations({ ...req, query: { ...(req.query ?? {}), view: 'templates' } }, res)
+  handleIntegrations = (req, res) =>
+    handleAutomations({ ...req, query: { ...(req.query ?? {}), view: 'integrations' } }, res)
   handleCron = (await vite.ssrLoadModule('/api/automation-cron.ts')).default
   dbModule = (await vite.ssrLoadModule('/src/server/persistence/drizzle.ts')).db
 

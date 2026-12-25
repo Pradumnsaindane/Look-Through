@@ -5,7 +5,9 @@ import {
   deactivateAutomation,
   deleteAutomation,
   getAutomation,
+  getIntegrations,
   getOverview,
+  getTemplates,
   getTestData,
   listAutomations,
   saveDraft,
@@ -31,10 +33,19 @@ export default async function handler(req: AutomationApiRequest, res: Automation
     }
     const query = req.query ?? {}
     const body = bodyOf(req)
+    const view = firstValue(query.view)
+
+    if (view === 'templates' || view === 'integrations') {
+      if (req.method !== 'GET') {
+        return fail(res, 405, 'METHOD_NOT_ALLOWED', 'GET is required.')
+      }
+      requirePermission(context, 'automations.read')
+      const data = view === 'templates' ? await getTemplates(actor) : await getIntegrations(actor)
+      return res.status(200).json({ ok: true, data })
+    }
 
     if (req.method === 'GET') {
       requirePermission(context, 'automations.read')
-      const view = firstValue(query.view)
       if (view === 'overview') {
         return res.status(200).json({ ok: true, data: await getOverview(actor) })
       }

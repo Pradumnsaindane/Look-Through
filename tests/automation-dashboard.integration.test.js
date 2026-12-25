@@ -234,8 +234,10 @@ test('real PostgreSQL automation dashboard integration', { skip: skipReason, tim
     const automationsHandler = (await vite.ssrLoadModule('/api/automations.ts')).default
     const executionsHandler = (await vite.ssrLoadModule('/api/automation-executions.ts')).default
     const triggersHandler = (await vite.ssrLoadModule('/api/automation-triggers.ts')).default
-    const templatesHandler = (await vite.ssrLoadModule('/api/automation-templates.ts')).default
-    const integrationsHandler = (await vite.ssrLoadModule('/api/automation-integrations.ts')).default
+    const templatesHandler = (req, res) =>
+      automationsHandler({ ...req, query: { ...(req.query ?? {}), view: 'templates' } }, res)
+    const integrationsHandler = (req, res) =>
+      automationsHandler({ ...req, query: { ...(req.query ?? {}), view: 'integrations' } }, res)
     const customersHandler = (await vite.ssrLoadModule('/api/customers.ts')).default
     const triggersModule = await vite.ssrLoadModule('/src/server/modules/automations/triggers.ts')
 
